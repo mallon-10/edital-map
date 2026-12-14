@@ -47,7 +47,7 @@ describe('resposta da busca', () => {
     expect(html).toMatch(/<h1[^>]*>Uniformes no Brasil<\/h1>/);
     expect(html).toContain('aria-live="polite"');
     expect(html).toContain('286</strong> editais abertos');
-    expect(html).toContain('R$ 12,40 mi em valores estimados');
+    expect(html.replace(/<[^>]+>/g, '')).toContain('R$ 12,40 mi em valores estimados');
     expect(html).toContain('animate-entrar');
     expect(lista({ resultado: { total: 286, editais: [] } })).not.toContain('data-esqueleto');
   });
