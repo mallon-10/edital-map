@@ -20,7 +20,7 @@ export function jsonLdMarca(perfis: readonly string[] = []): object {
     alternateName: NOMES_ALTERNATIVOS,
     url: url('/'),
     logo: url(CAMINHO_LOGO),
-    description: 'Mapa das licitações abertas no Brasil, com os editais do PNCP atualizados a cada 3 horas.',
+    description: 'Mapa das licitações abertas no Brasil, com os editais do PNCP atualizados várias vezes ao dia.',
     ...(perfis.length ? { sameAs: [...perfis] } : {}),
   };
   const site = {
@@ -62,7 +62,7 @@ export const PERGUNTAS_LICITACOES: readonly Pergunta[] = [
   {
     pergunta: 'De onde vêm os editais do Edital Map?',
     resposta:
-      'Do PNCP, onde os órgãos publicam as contratações da Lei 14.133. O Edital Map copia os editais abertos de todo o Brasil a cada 3 horas, nas modalidades pregão, concorrência, dispensa e credenciamento, e mostra cada um no mapa pela sede do órgão comprador.',
+      'Do PNCP, onde os órgãos publicam as contratações da Lei 14.133. O Edital Map copia os editais abertos de todo o Brasil várias vezes ao dia, nas modalidades pregão, concorrência, dispensa e credenciamento, e mostra cada um no mapa pela sede do órgão comprador.',
   },
   {
     pergunta: 'Quanto custa usar o Edital Map?',

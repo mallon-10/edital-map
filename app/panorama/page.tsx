@@ -149,7 +149,7 @@ export default async function PaginaPanorama() {
         <section className="flex max-w-[72ch] flex-col gap-3 text-[16px]">
           <h2 className="text-[22px] font-bold">Como estes números são calculados?</h2>
           <ul className="flex list-disc flex-col gap-2 pl-5">
-            <li>Fonte: Portal Nacional de Contratações Públicas (PNCP), lido a cada 3 horas, nas 27 unidades da federação.</li>
+            <li>Fonte: Portal Nacional de Contratações Públicas (PNCP), lido várias vezes ao dia, nas 27 unidades da federação.</li>
             <li>Modalidades: pregão eletrônico, pregão presencial, concorrência, dispensa e credenciamento. Inexigibilidade, leilão, concurso e diálogo competitivo ficam de fora.</li>
             <li>Edital aberto: prazo de proposta ainda em curso, sem revogação nem anulação. Suspenso continua na conta. Editais repetidos no PNCP contam uma vez.</li>
             <li>Valor mediano: metade dos editais tem valor estimado abaixo dele e metade acima. Só contam os {porcento(p.comValorPorcentagem)} que informam valor. Não somamos os valores porque um único edital com valor digitado errado no PNCP mudaria todo o resultado.</li>

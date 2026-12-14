@@ -21,23 +21,23 @@ const quebrado = {
     throw new Error('bloqueado');
   },
 };
-const F: FiltrosTela = { q: 'luva', uf: '', cidade: null, valorMin: null, modalidades: [], seteDias: false, orgao: null, raio: null };
+const F: FiltrosTela = { q: 'luva', uf: '', cidade: null, valorMin: null, modalidades: [], dias: null, valorMax: null, soMeEpp: false, publicadaHa: null, orgao: null, raio: null };
 const V: Volta = {
-  endereco: '/?q=luva&tela=lista', filtros: F, filtrosMapa: F, resultado: { total: 0, editais: [] }, tela: 'lista', selecionadoId: null, rolagem: 420,
+  endereco: '/?q=luva&vista=lista', filtros: F, filtrosMapa: F, resultado: { total: 0, editais: [] }, selecionadoId: null, rolagemPagina: 420,
 };
 
 describe('volta do edital', () => {
   it('devolve o estado guardado do mesmo endereço, uma vez só', () => {
     const a = armazem();
     guardarVolta(V, a);
-    expect(tomarVolta('/?q=luva&tela=lista', a)).toEqual(V);
-    expect(tomarVolta('/?q=luva&tela=lista', a)).toBeNull();
+    expect(tomarVolta('/?q=luva&vista=lista', a)).toEqual(V);
+    expect(tomarVolta('/?q=luva&vista=lista', a)).toBeNull();
   });
   it('endereço diferente: não restaura (e descarta)', () => {
     const a = armazem();
     guardarVolta(V, a);
     expect(tomarVolta('/?q=botina', a)).toBeNull();
-    expect(tomarVolta('/?q=luva&tela=lista', a)).toBeNull();
+    expect(tomarVolta('/?q=luva&vista=lista', a)).toBeNull();
   });
   it('sem armazenamento, bloqueado ou com lixo: nada quebra', () => {
     expect(tomarVolta('/', null)).toBeNull();

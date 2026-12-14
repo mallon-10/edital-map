@@ -5,7 +5,7 @@ import { lerTermoOrgao } from '@/lib/filtros';
 import { numero } from '@/lib/formato';
 import type { Orgao, OrgaoAberto } from '@/lib/tipos';
 
-const ITEM = 'flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-sunken';
+const ITEM = 'flex w-full items-center justify-between gap-2 rounded-xs px-2.5 py-1.5 text-left text-sm hover:bg-sunken max-lg:min-h-11';
 const ESPERA_MS = 300;
 
 type Estado = { tipo: 'carregando' } | { tipo: 'pronto'; orgaos: OrgaoAberto[] } | { tipo: 'erro' };
@@ -48,7 +48,7 @@ export function PainelOrgao({ orgao, aoEscolher }: { orgao: Orgao | null; aoEsco
         aria-label="Buscar órgão"
         autoComplete="off"
         maxLength={60}
-        className="h-9 w-full rounded-sm border border-line-strong bg-raised px-2.5 text-sm"
+        className="h-11 w-full rounded-sm border border-line-strong/50 bg-raised px-3 text-[16px] lg:h-10 lg:text-sm"
       />
       <div className="flex max-h-64 flex-col gap-0.5 overflow-y-auto" aria-live="polite">
         <button type="button" onClick={() => aoEscolher(null)} aria-current={orgao ? undefined : 'true'} className={`${ITEM} font-semibold`}>
@@ -74,7 +74,7 @@ export function PainelOrgao({ orgao, aoEscolher }: { orgao: Orgao | null; aoEsco
                   <span className="block truncate">{o.nome}</span>
                   <span className="block text-xs text-ink-muted">{o.uf}</span>
                 </span>
-                <span className="shrink-0 font-mono text-xs text-ink-muted">{numero(o.qtd)}</span>
+                <span className="shrink-0 text-xs tabular-nums text-ink-muted">{numero(o.qtd)}</span>
               </button>
             ))
           : null}

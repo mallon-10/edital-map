@@ -177,7 +177,7 @@ export const guia: Guia = {
         {
           tipo: 'paragrafo',
           texto:
-            'O Edital Map não mostra preços pagos: para isso, use as ferramentas oficiais acima. Ele resolve a etapa anterior, que é achar a compra. Na [busca e no mapa](/), grátis, você vê os editais abertos do PNCP, atualizados a cada 3 horas. Em [/licitacoes](/licitacoes) estão as páginas por assunto, modalidade e estado.',
+            'O Edital Map não mostra preços pagos: para isso, use as ferramentas oficiais acima. Ele resolve a etapa anterior, que é achar a compra. Na [busca e no mapa](/), grátis, você vê os editais abertos do PNCP, atualizados várias vezes ao dia. Em [/licitacoes](/licitacoes) estão as páginas por assunto, modalidade e estado.',
         },
         {
           tipo: 'paragrafo',

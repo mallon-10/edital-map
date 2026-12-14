@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { buscaDoCampo, chaveFiltros, lerFiltros, filtrosAtivos, lerTermoOrgao, limiteDeValor, limparFiltros, normalizarTela, ordemEfetiva, ORDENS, paraParametros, recursosUsados, ufIgnoradaPeloRaio, UFS_ORDENADAS } from './filtros';
+import { chaveFiltros, lerFiltros, filtrosAtivos, lerTermoOrgao, limiteDeValor, limparFiltros, normalizarTela, ordemEfetiva, ORDENS, paraParametros, recursosUsados, ufIgnoradaPeloRaio, UFS_ORDENADAS } from './filtros';
 import type { FiltrosTela } from './tipos';
 
 const ler = (s: string) => lerFiltros(new URLSearchParams(s));
-const BASE = { q: null, uf: null, ibge: null, dias: null, pagina: 1, ordem: null, valorMin: null, modalidades: null, orgao: null, raio: null };
+const BASE = { q: null, uf: null, ibge: null, dias: null, pagina: 1, ordem: null, valorMin: null, modalidades: null, orgao: null, raio: null, valorMax: null, soMeEpp: false, publicadaHa: null };
 const JOINVILLE = { ibge: '4209102', nome: 'Joinville', uf: 'SC' };
 const ORGAO = { cnpj: '83102244000102', nome: 'Município de Joinville' };
-const TELA_VAZIA: FiltrosTela = { q: '', uf: '', cidade: null, valorMin: null, modalidades: [], seteDias: false, orgao: null, raio: null };
+const TELA_VAZIA: FiltrosTela = { q: '', uf: '', cidade: null, valorMin: null, modalidades: [], dias: null, valorMax: null, soMeEpp: false, publicadaHa: null, orgao: null, raio: null };
 
 describe('lerFiltros', () => {
   it('sem parâmetros', () => {
@@ -14,11 +14,11 @@ describe('lerFiltros', () => {
   });
   it('aceita os valores válidos', () => {
     expect(ler('q=%20EPI%20e%20uniformes%20&uf=sc&ibge=4205407&dias=7&pagina=3&ordem=recentes&valor=50000&modalidades=8,6,6')).toEqual({
-      q: 'EPI e uniformes', uf: 'SC', ibge: '4205407', dias: 7, pagina: 3, ordem: 'recentes', valorMin: 50000, modalidades: [6, 8], orgao: null, raio: null,
+      q: 'EPI e uniformes', uf: 'SC', ibge: '4205407', dias: 7, pagina: 3, ordem: 'recentes', valorMin: 50000, modalidades: [6, 8], orgao: null, raio: null, valorMax: null, soMeEpp: false, publicadaHa: null,
     });
   });
-  it('descarta UF que não existe, IBGE malformado e dias diferentes de 7', () => {
-    expect(ler('uf=XX&ibge=123&dias=30')).toEqual(BASE);
+  it('descarta UF que não existe, IBGE malformado e prazo fora das opções', () => {
+    expect(ler('uf=XX&ibge=123&dias=45')).toEqual(BASE);
   });
   it('aceita qualquer UF do Brasil', () => {
     expect(ler('uf=sp').uf).toBe('SP');
@@ -36,6 +36,14 @@ describe('lerFiltros', () => {
     expect(ler('ordem=maior_valor').ordem).toBe('maior_valor');
     expect(ler('ordem=aleatoria').ordem).toBeNull();
     expect(ler('deslocamento=50')).toEqual(BASE);
+  });
+  it('faixa de valor, ME/EPP, prazo e publicação: só as opções da tela', () => {
+    const f = ler('valor=50000&valor_max=500000&meepp=1&dias=15&publicada=3');
+    expect([f.valorMin, f.valorMax, f.soMeEpp, f.dias, f.publicadaHa]).toEqual([50_000, 500_000, true, 15, 3]);
+    expect(ler('valor_max=123&meepp=sim&publicada=4')).toEqual(BASE);
+  });
+  it('faixa invertida: vale só o mínimo (senão a busca viria sempre vazia)', () => {
+    expect(ler('valor=500000&valor_max=50000')).toEqual({ ...BASE, valorMin: 500_000 });
   });
   it('órgão: CNPJ de 14 caracteres (numérico ou alfanumérico), em maiúsculas', () => {
     expect(ler('orgao=83102244000102').orgao).toBe('83102244000102');
@@ -60,15 +68,17 @@ describe('chaveFiltros', () => {
     expect(chaveFiltros(ler('q=epi'))).not.toBe(chaveFiltros(ler('q=epi&modalidades=6')));
     expect(chaveFiltros(ler('q=epi'))).not.toBe(chaveFiltros(ler('q=epi&orgao=83102244000102')));
     expect(chaveFiltros(ler('ibge=4209102'))).not.toBe(chaveFiltros(ler('ibge=4209102&raio=50')));
-    expect(chaveFiltros(ler('q=epi'))).not.toBe(chaveFiltros(ler('q=epi&pagina=2')));
+    for (const extra of ['pagina=2', 'valor_max=50000', 'meepp=1', 'publicada=7', 'dias=15']) {
+      expect(chaveFiltros(ler('q=epi')), extra).not.toBe(chaveFiltros(ler(`q=epi&${extra}`)));
+    }
     expect(chaveFiltros(ler('q=epi'))).not.toBe(chaveFiltros(ler('q=epi&ordem=recentes')));
   });
 });
 
 describe('paraParametros', () => {
   const TELA: FiltrosTela = {
-    q: ' EPI ', uf: 'SC', cidade: { ibge: '4205407', nome: 'Florianópolis', uf: 'SC' }, valorMin: 50000, modalidades: [8, 6], seteDias: true,
-    orgao: null, raio: null,
+    q: ' EPI ', uf: 'SC', cidade: { ibge: '4205407', nome: 'Florianópolis', uf: 'SC' }, valorMin: 50000, modalidades: [8, 6], dias: 7,
+    orgao: null, raio: null, valorMax: null, soMeEpp: false, publicadaHa: null,
   };
   it('monta os parâmetros que a API entende (página 1 e ordem padrão ficam fora)', () => {
     expect(paraParametros(TELA, { pagina: 3, ordem: 'maior_valor' }).toString()).toBe(
@@ -82,7 +92,7 @@ describe('paraParametros', () => {
   });
   it('ida e volta com lerFiltros', () => {
     expect(lerFiltros(paraParametros(TELA))).toEqual({
-      q: 'EPI', uf: 'SC', ibge: '4205407', dias: 7, pagina: 1, ordem: null, valorMin: 50000, modalidades: [6, 8], orgao: null, raio: null,
+      q: 'EPI', uf: 'SC', ibge: '4205407', dias: 7, pagina: 1, ordem: null, valorMin: 50000, modalidades: [6, 8], orgao: null, raio: null, valorMax: null, soMeEpp: false, publicadaHa: null,
     });
   });
   it('órgão e raio: a lista leva os dois; o mapa leva a cidade só junto com o raio', () => {
@@ -141,7 +151,7 @@ describe('recursosUsados', () => {
     expect(recursosUsados({ ...TELA_VAZIA, cidade: JOINVILLE }, com)).toEqual(['filtro_raio']);
     expect(recursosUsados(com, { ...com, raio: 100 })).toEqual(['filtro_raio']);
     expect(recursosUsados(com, { ...com, cidade: { ibge: '4202404', nome: 'Blumenau', uf: 'SC' } })).toEqual(['filtro_raio']);
-    expect(recursosUsados(com, { ...com, seteDias: true })).toEqual([]);
+    expect(recursosUsados(com, { ...com, dias: 7 })).toEqual([]);
   });
 });
 
@@ -173,13 +183,13 @@ describe('lerTermoOrgao', () => {
 });
 
 describe('filtrosAtivos (botão "Filtros (n)" do celular)', () => {
-  const nada: FiltrosTela = { q: '', uf: '', cidade: null, valorMin: null, modalidades: [], seteDias: false, orgao: null, raio: null };
+  const nada: FiltrosTela = { q: '', uf: '', cidade: null, valorMin: null, modalidades: [], dias: null, valorMax: null, soMeEpp: false, publicadaHa: null, orgao: null, raio: null };
   const cidade = { ibge: '4209102', nome: 'Joinville', uf: 'SC' };
   it('conta UF, município, raio, valor, modalidades (uma vez), órgão e prazo; o termo não conta', () => {
     expect(filtrosAtivos(nada)).toBe(0);
     expect(filtrosAtivos({ ...nada, q: 'luva' })).toBe(0);
     expect(
-      filtrosAtivos({ q: 'luva', uf: 'SC', cidade, valorMin: 50_000, modalidades: [6, 8], seteDias: true, orgao: { cnpj: '83102285000107', nome: 'X' }, raio: 100 }),
+      filtrosAtivos({ q: 'luva', uf: 'SC', cidade, valorMin: 50_000, modalidades: [6, 8], dias: 7, orgao: { cnpj: '83102285000107', nome: 'X' }, raio: 100, valorMax: null, soMeEpp: false, publicadaHa: null }),
     ).toBe(7);
   });
   it('raio sem município não vale', () => {
@@ -187,23 +197,10 @@ describe('filtrosAtivos (botão "Filtros (n)" do celular)', () => {
   });
 });
 
-describe('buscaDoCampo (campo de busca da página inicial)', () => {
-  const comCidade: FiltrosTela = { ...TELA_VAZIA, q: 'luva', uf: 'SC', cidade: JOINVILLE, raio: 100, valorMin: 50_000 };
-  it('computador: buscar tira o município (e o raio com ele), mesmo com a mesma UF', () => {
-    expect(buscaDoCampo(comCidade, 'botina', 'SC', { manterCidade: false })).toEqual({ ...comCidade, q: 'botina', cidade: null, raio: null });
-  });
-  it('celular: com a mesma UF, município e raio continuam valendo', () => {
-    expect(buscaDoCampo(comCidade, 'botina', 'SC', { manterCidade: true })).toEqual({ ...comCidade, q: 'botina' });
-  });
-  it('celular: UF trocada tira o município e o raio', () => {
-    expect(buscaDoCampo(comCidade, 'botina', 'PR', { manterCidade: true })).toEqual({ ...comCidade, q: 'botina', uf: 'PR', cidade: null, raio: null });
-  });
-});
-
 describe('limparFiltros (folha de Filtros do celular)', () => {
   it('tira todos os filtros e mantém o termo', () => {
     const cheio: FiltrosTela = {
-      q: 'luva', uf: 'SC', cidade: JOINVILLE, valorMin: 50_000, modalidades: [6], seteDias: true, orgao: ORGAO, raio: 100,
+      q: 'luva', uf: 'SC', cidade: JOINVILLE, valorMin: 50_000, modalidades: [6], dias: 7, orgao: ORGAO, raio: 100, valorMax: 100_000, soMeEpp: true, publicadaHa: 7,
     };
     expect(limparFiltros(cheio)).toEqual({ ...TELA_VAZIA, q: 'luva' });
     expect(filtrosAtivos(limparFiltros(cheio))).toBe(0);

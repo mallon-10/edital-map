@@ -8,7 +8,8 @@ import { irParaEntrar } from '@/lib/cliente/pedido';
 import { atualizarSalvo, mudarSalvo } from '@/lib/cliente/salvos';
 import { dataHora, moeda, prazo } from '@/lib/formato';
 import { CONFIRMAR_REMOVER, MAX_OBSERVACAO, precisaConfirmar, ROTULO_STATUS, situacaoOficial, STATUS_SALVO, type SalvoDaConta, type StatusSalvo } from '@/lib/salvos';
-import { assunto, nomeProprio } from '@/lib/texto';
+import { nomeProprio } from '@/lib/texto';
+import { tituloSimples } from '@/lib/titulo';
 
 const ROTULO = 'text-xs text-ink-muted';
 const CAMPO = 'w-full rounded-sm border border-line-strong bg-raised px-3 text-[15px] text-ink disabled:opacity-60';
@@ -120,7 +121,7 @@ export function LinhaOportunidade({ salvo: s, agora }: { salvo: SalvoDaConta; ag
         {sit ? <span className="rounded-xs bg-sunken px-2 py-0.5 text-xs font-semibold text-ink-muted">{sit}</span> : null}
         <span className="rounded-xs bg-pin-soft px-2 py-0.5 text-xs font-semibold text-pin-strong">{ROTULO_STATUS[status]}</span>
       </div>
-      <h2 className="text-[16px] font-bold leading-snug">{e ? assunto(e.objeto).titulo : 'Edital não disponível'}</h2>
+      <h2 className="text-[16px] font-bold leading-snug">{e ? tituloSimples(e.objeto).titulo : 'Edital não disponível'}</h2>
       {e ? (
         <>
           <p className="text-[13px] text-ink-muted">
@@ -129,11 +130,11 @@ export function LinhaOportunidade({ salvo: s, agora }: { salvo: SalvoDaConta; ag
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
             <div>
               <dt className={ROTULO}>Valor estimado</dt>
-              <dd className={moeda(e.valor_estimado) ? 'font-mono font-medium' : 'text-ink-muted'}>{moeda(e.valor_estimado) ?? 'Valor não informado'}</dd>
+              <dd className={moeda(e.valor_estimado) ? 'font-medium tabular-nums' : 'text-ink-muted'}>{moeda(e.valor_estimado) ?? 'Valor não informado'}</dd>
             </div>
             <div>
               <dt className={ROTULO}>Propostas até</dt>
-              <dd className="whitespace-nowrap font-mono text-[12px] sm:text-[13px]">{e.encerramento_em ? dataHora(e.encerramento_em) : 'Não informado'}</dd>
+              <dd className="whitespace-nowrap tabular-nums">{e.encerramento_em ? dataHora(e.encerramento_em) : 'Não informado'}</dd>
             </div>
           </dl>
         </>

@@ -3,7 +3,6 @@ import { Suspense } from 'react';
 import { preload } from 'react-dom';
 import { URL_MAPA_BRASIL } from '@/lib/pontosMapa';
 import { connection } from 'next/server';
-import { AtalhoRadar } from '@/components/AtalhoRadar';
 import { Cabecalho } from '@/components/Cabecalho';
 import { Explorador } from '@/components/Explorador';
 import { Medir } from '@/components/Medir';
@@ -14,8 +13,9 @@ import { jsonLdMarca } from '@/lib/seo/marca';
 import { temBusca } from '@/lib/seo/textos';
 import { buscarNoPlano } from '@/lib/servidor/buscaDoPlano';
 import { atualizadoEm, pontosDoMapa } from '@/lib/servidor/consultas';
-import { cidadesComPagina, totaisDosAtalhos } from '@/lib/servidor/licitacoes';
+import { cidadesComPagina } from '@/lib/servidor/licitacoes';
 import { municipioPorIbge, orgaoPorCnpj } from '@/lib/servidor/nomes';
+import { novasEmSeteDias } from '@/lib/servidor/panorama';
 import { contextoDaPagina } from '@/lib/servidor/registro';
 import { planoDaPagina } from '@/lib/servidor/plano';
 import { lerBuscaDaUrl, montarTela, paraUrlSearchParams, urlDaBusca } from '@/lib/urlBusca';
@@ -50,26 +50,29 @@ export default async function Inicio({ searchParams }: Props) {
   // A mesma busca que a lista pede a /api/busca: o navegador não repete o pedido da lista ao abrir (recebe `inicial`).
   const daLista = lerFiltros(paraParametros(filtros, { pagina: estado.pagina, ordem: estado.ordem }));
   const ctx = await contextoDaPagina();
-  // Sem esperar: a contagem dos atalhos e os pontos do mapa da busca vão ao navegador como promessas e chegam na mesma
-  // resposta, depois do HTML (a página não fica parada esperando por eles).
-  const totaisAtalhos = totaisDosAtalhos();
+  // Sem esperar: os pontos do mapa da busca vão ao navegador como promessa e chegam na mesma resposta, depois do HTML.
   const comFiltros = Boolean(paraParametros(filtros).toString());
   const pontosIniciais = comFiltros ? pontosDoMapa(lerFiltros(paraParametros(filtros))).catch(() => null) : null;
   const doPlano = planoDaPagina(ctx);
-  const [inicial, atualizado, plano] = await Promise.all([buscarNoPlano(daLista, async () => (await doPlano).plano), atualizadoEm(), doPlano]);
+  const [inicial, atualizado, plano, novas] = await Promise.all([
+    buscarNoPlano(daLista, async () => (await doPlano).plano),
+    atualizadoEm(),
+    doPlano,
+    // Só a abertura (sem busca) mostra; o número vem do cache de 1 h.
+    comFiltros ? null : novasEmSeteDias(),
+  ]);
   // Página sem busca: o navegador começa a baixar os pontos do mapa junto com o HTML (vêm da CDN, URL_MAPA_BRASIL).
   if (!comFiltros) preload(URL_MAPA_BRASIL, { as: 'fetch', crossOrigin: 'anonymous' });
   const agora = new Date().toISOString();
-  // A página rola nas duas larguras: busca, cartão do topo (resumo e mapa), oferta, assuntos e lista (no celular a barra
-  // de baixo reserva o espaço dela no body). A oferta do Pro fica embaixo do cartão do topo, não embaixo do cabeçalho.
-  // A chave muda a cada desenho do servidor: o logo ou "Mapa" (href="/") com uma busca na tela recomeça o Explorador
+  // A página rola nas duas larguras: abertura ou campo, filtros presos no topo e os resultados (no celular a barra de
+  // baixo reserva o espaço dela no body). O convite ao Pro aparece junto da pesquisa, não embaixo do cabeçalho.
+  // A chave muda a cada desenho do servidor: o logo ou "Oportunidades" (href="/") com uma busca na tela recomeça o Explorador
   // (com a mesma chave o React manteria o estado da busca anterior sob o endereço novo). Mesmo endereço: a volta restaura.
   return (
     <div className="flex flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdMarca()).replace(/</g, '\\u003c') }} />
       <Cabecalho plano={plano} semOferta />
       {busca.q?.trim() ? <Medir conversao="buscou" chave="dia" /> : null}
-      <AtalhoRadar />
       <Explorador
         key={`${urlDaBusca(filtros, estado)}@${agora}`}
         filtrosIniciais={filtros}
@@ -78,7 +81,7 @@ export default async function Inicio({ searchParams }: Props) {
         agoraInicial={agora}
         atualizadoEm={atualizado}
         oferta={mostrarOferta(plano, '/')}
-        totaisAtalhos={totaisAtalhos}
+        novasEmSete={novas}
         pontosIniciais={pontosIniciais}
       />
       <Suspense fallback={null}>

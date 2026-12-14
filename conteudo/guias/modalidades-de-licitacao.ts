@@ -166,7 +166,7 @@ export const guia: Guia = {
         {
           tipo: 'paragrafo',
           texto:
-            'O [Edital Map](/) mostra de graça, em busca e mapa, os editais abertos do PNCP, atualizados a cada 3 horas. O site cobre pregão, concorrência, dispensa e credenciamento: veja [pregões eletrônicos](/licitacoes/pregao-eletronico), [concorrências](/licitacoes/concorrencia), [dispensas](/licitacoes/dispensa) e [credenciamentos](/licitacoes/credenciamento). Concurso, leilão e diálogo competitivo não estão no site.',
+            'O [Edital Map](/) mostra de graça, em busca e mapa, os editais abertos do PNCP, atualizados várias vezes ao dia. O site cobre pregão, concorrência, dispensa e credenciamento: veja [pregões eletrônicos](/licitacoes/pregao-eletronico), [concorrências](/licitacoes/concorrencia), [dispensas](/licitacoes/dispensa) e [credenciamentos](/licitacoes/credenciamento). Concurso, leilão e diálogo competitivo não estão no site.',
         },
         {
           tipo: 'paragrafo',

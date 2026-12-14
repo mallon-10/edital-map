@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { celula, COLUNAS, dataHoraPlanilha, dataPlanilha, gerarCsv, MAX_BYTES_CSV, MAX_EXPORTACAO, nomeArquivo, valorPlanilha } from './csv';
-import { assunto } from './texto';
+import { tituloSimples } from './titulo';
 import type { EditalExportado } from './tipos';
 
 const EDITAL: EditalExportado = {
@@ -73,7 +73,7 @@ describe('gerarCsv', () => {
   it('linha do edital: título, objeto limpo entre aspas (sem quebra de linha), órgão limpo, datas e link do PNCP', () => {
     expect(linhas[1]).toBe(
       [
-        celula(assunto(EDITAL.objeto).titulo),
+        celula(tituloSimples(EDITAL.objeto).titulo),
         '"Aquisição de luvas de vaqueta; tamanho ""G"" para a Defesa Civil"',
         'Municipio de Joinville',
         'Joinville',

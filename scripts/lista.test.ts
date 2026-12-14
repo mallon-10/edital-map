@@ -17,7 +17,7 @@ describe('lista ligada ao Explorador', () => {
     expect(coluna).not.toContain('<Paginacao');
     expect(coluna).toContain('IntersectionObserver');
     expect(coluna).toContain('Carregar mais');
-    expect(coluna).toContain('<SeletorOrdem');
+    expect(ler('components/inicio/CabecalhoResultados.tsx')).toContain('<SeletorOrdem');
     expect(coluna).toContain('<EstadoVazio');
     const explorador = ler('components/Explorador.tsx');
     expect(explorador).toContain('aoCarregarMais={carregarMais}');
@@ -58,11 +58,10 @@ describe('lista ligada ao Explorador', () => {
   it('cards com link esticado: o contorno do foco segue o card inteiro; a descrição aponta para um elemento comum', () => {
     const css = ler('app/globals.css');
     expect(css).toContain('.link-esticado:focus-visible::after');
-    for (const arquivo of ['components/inicio/CardCompacto.tsx', 'components/inicio/CardLista.tsx']) {
-      expect(ler(arquivo), arquivo).toContain('link-esticado');
-    }
-    const card = ler('components/inicio/CardCompacto.tsx');
-    expect(card).not.toMatch(/id=\{idPrazo\}[^>]*\bcontents\b/);
+    const card = ler('components/edital/CardEdital.tsx');
+    expect(card).toContain('link-esticado');
+    expect(card).toContain('aria-describedby={idDados}');
+    expect(card).not.toMatch(/id=\{idDados\}[^>]*\bcontents\b/);
   });
 
   it('o endereço da página inicial só é escrito por trocarEndereco (nada de router.replace)', () => {
@@ -71,8 +70,8 @@ describe('lista ligada ao Explorador', () => {
     expect(explorador).toContain('trocarEndereco(urlDaBusca(f, estadoAtual.current))');
   });
 
-  it('card compacto: a pílula de relevância fica fora do link (tocar nela não abre nem seleciona o edital)', () => {
-    const card = ler('components/inicio/CardCompacto.tsx');
+  it('card: a pílula de relevância fica fora do link (tocar nela não abre nem seleciona o edital)', () => {
+    const card = ler('components/edital/CardEdital.tsx');
     expect(card).toContain('<PilulaRelevancia');
     const link = card.slice(card.indexOf('<Link'), card.indexOf('</Link>'));
     expect(link).not.toBe('');

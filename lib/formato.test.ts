@@ -29,8 +29,8 @@ describe('datas no padrão da marca', () => {
     expect(hora('2026-10-16T12:30:00Z')).toBe('09h30');
   });
   it('data e data com hora', () => {
-    expect(data('2026-10-17T12:00:00Z')).toBe('17.10.2026');
-    expect(dataHora('2026-10-17T12:00:00Z')).toBe('17.10.2026 · 09h');
+    expect(data('2026-10-17T12:00:00Z')).toBe('17/10/2026');
+    expect(dataHora('2026-10-17T12:00:00Z')).toBe('17/10/2026, 09h');
   });
   it('dias de calendário de Brasília', () => {
     expect(diasAte('2026-10-16T02:30:00Z', AGORA)).toBe(0); // 15/10 23h30 em Brasília
@@ -47,14 +47,17 @@ describe('prazo', () => {
     expect(prazo('2026-10-16T12:30:00Z', AGORA)).toEqual({ situacao: 'Prazo próximo', tom: 'urgente', texto: 'Encerra amanhã às 09h30' });
   });
   it('até 7 dias', () => {
-    expect(prazo('2026-10-20T13:00:00Z', AGORA)).toEqual({ situacao: 'Prazo próximo', tom: 'proximo', texto: 'Encerra em 5 dias' });
+    expect(prazo('2026-10-20T13:00:00Z', AGORA)).toEqual({ situacao: 'Prazo próximo', tom: 'proximo', texto: 'Restam 5 dias' });
   });
   it('mais longe', () => {
-    expect(prazo('2026-11-14T13:00:00Z', AGORA)).toEqual({ situacao: 'Aberto', tom: 'longe', texto: '30 dias' });
-    expect(prazo('2028-01-01T00:00:00Z', AGORA).texto).toBe('mais de 1 ano');
+    expect(prazo('2026-11-14T13:00:00Z', AGORA)).toEqual({ situacao: 'Aberto', tom: 'longe', texto: 'Restam 30 dias' });
+    expect(prazo('2028-01-01T00:00:00Z', AGORA).texto).toBe('Mais de 1 ano');
+  });
+  it('prazo de enchimento do PNCP (2099, 9999) não vira contagem de dias', () => {
+    expect(prazo('9999-12-31T23:59:59Z', AGORA)).toEqual({ situacao: 'Aberto', tom: 'longe', texto: 'Sem data final' });
   });
   it('vencido e sem prazo', () => {
-    expect(prazo('2026-10-15T14:00:00Z', AGORA)).toEqual({ situacao: 'Encerrado', tom: 'encerrado', texto: 'Encerrado em 15.10.2026' });
+    expect(prazo('2026-10-15T14:00:00Z', AGORA)).toEqual({ situacao: 'Encerrado', tom: 'encerrado', texto: 'Encerrado em 15/10/2026' });
     expect(prazo(null, AGORA)).toEqual({ situacao: 'Sem prazo', tom: 'encerrado', texto: 'Prazo não informado' });
   });
 });
@@ -105,7 +108,7 @@ describe('moedaCurta e diaMes', () => {
     expect(moedaCurta(null)).toBeNull();
   });
   it('dia e mês no padrão da marca', () => {
-    expect(diaMes('2026-09-25T13:00:00Z')).toBe('25.09');
+    expect(diaMes('2026-09-25T13:00:00Z')).toBe('25/09');
   });
 });
 
@@ -115,7 +118,7 @@ describe('etiqueta', () => {
     expect(etiqueta({ encerramento_em: '2026-10-15T20:00:00Z', publicada_em: null }, AGORA)).toEqual({ texto: 'Encerra hoje', tom: 'urgente' });
     expect(etiqueta({ encerramento_em: '2026-10-16T12:30:00Z', publicada_em: null }, AGORA)).toEqual({ texto: 'Encerra amanhã', tom: 'urgente' });
     expect(etiqueta({ encerramento_em: '2026-10-20T13:00:00Z', publicada_em: '2026-10-15T12:00:00Z' }, AGORA)).toEqual({
-      texto: 'Encerra em 5 dias',
+      texto: 'Restam 5 dias',
       tom: 'proximo',
     });
   });

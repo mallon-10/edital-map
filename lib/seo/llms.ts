@@ -19,7 +19,7 @@ export function textoLlms(): string {
   return [
     '# Edital Map',
     '',
-    '> Mapa das licitações públicas abertas no Brasil para empresas que vendem ao governo. Os dados vêm do Portal Nacional de Contratações Públicas (PNCP), são atualizados a cada 3 horas e cobrem as 27 unidades da federação.',
+    '> Mapa das licitações públicas abertas no Brasil para empresas que vendem ao governo. Os dados vêm do Portal Nacional de Contratações Públicas (PNCP), são atualizados várias vezes ao dia e cobrem as 27 unidades da federação.',
     '',
     'Pesquisar e abrir editais é grátis, sem conta, e cada pesquisa por palavra mostra cinco editais. O plano Pro libera todos e inclui Alertas diários por e-mail, Meu Radar, Minhas Oportunidades e resumo semanal; veja a página Planos.',
     '',

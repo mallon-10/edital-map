@@ -1,12 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  --animate-entrar: entrar 0.35s ease-out both;
+  --animate-entrar: entrar 0.25s ease-out both;
+  --animate-aparecer: aparecer 0.18s ease-out both;
+  --animate-subir: subir 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes subir {
+    from {
+      transform: translateY(100%);
+    }
+  }
 
   @keyframes entrar {
     from {
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(6px);
     }
     to {
       opacity: 1;
@@ -14,10 +28,10 @@
     }
   }
 
-  --color-surface: #f4f1e8;
+  --color-surface: #f8f7f3;
   --color-raised: #ffffff;
-  --color-sunken: #ebe6d9;
-  --color-line: #ddd6c6;
+  --color-sunken: #f0ede4;
+  --color-line: #e3dfd4;
   --color-line-strong: #847c6a;
   --color-ink: #0c2340;
   --color-ink-muted: #3e5373;
@@ -35,10 +49,12 @@
   --color-map-dot: #b9b3a3;
   --font-sans: var(--fonte-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--fonte-mono), ui-monospace, Menlo, monospace;
-  --radius-xs: 4px;
+  --radius-xs: 6px;
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-flutua: 0 1px 2px rgba(12, 35, 64, 0.06), 0 10px 28px rgba(12, 35, 64, 0.12);
+  --shadow-cartao: 0 1px 2px rgba(12, 35, 64, 0.05), 0 4px 14px rgba(12, 35, 64, 0.07);
 }
 
 /* Barra de navegação do celular (components/BarraCelular.tsx): 60 px + área segura do iPhone; a partir de lg não existe. */
@@ -65,6 +81,14 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-rio);
   outline-offset: 2px;
+}
+
+/* Fila que rola para o lado (abas, filtros do celular) sem barra de rolagem aparente. */
+.sem-barra {
+  scrollbar-width: none;
+}
+.sem-barra::-webkit-scrollbar {
+  display: none;
 }
 
 /* Link esticado (cards): o ::after cobre o card inteiro; o contorno do foco vai nele, não só no texto do link. */

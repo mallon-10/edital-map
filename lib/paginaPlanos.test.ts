@@ -66,7 +66,7 @@ describe('textos da página de planos', () => {
   });
   it('confiança: fonte, atualização, alertas, pagamento e cancelamento, com o que é real', () => {
     const t = JSON.stringify(CONFIANCA);
-    for (const f of ['PNCP', 'a cada 3 horas', 'todos os dias às 7h', 'Pix Automático', 'Cakto', 'Cancele quando quiser', 'até o fim do período']) expect(t, f).toContain(f);
+    for (const f of ['PNCP', 'várias vezes ao dia', 'todos os dias às 7h', 'Pix Automático', 'Cakto', 'Cancele quando quiser', 'até o fim do período']) expect(t, f).toContain(f);
   });
   it('benefícios pelo que muda na prática', () => {
     expect(BENEFICIOS_PRO.map((b) => b.titulo)).toEqual(['Monitoramento automático', 'Economia de tempo', 'Organização', 'Personalização por segmento e região']);

@@ -6,7 +6,7 @@ import { diasCompletos, intervaloDoPeriodo, nomeDaPagina, nomeDoRecurso, PERIODO
 import { numero } from '@/lib/formato';
 import { NOMES_ORIGEM, type Origem } from '@/lib/paginaVista';
 import { url as urlDoSite } from '@/lib/seo/site';
-import { assunto } from '@/lib/texto';
+import { tituloSimples } from '@/lib/titulo';
 import { lerPainel } from '@/lib/servidor/admin';
 
 export const metadata: Metadata = { title: 'Painel', robots: { index: false, follow: false } };
@@ -129,7 +129,7 @@ export default async function PaginaAdmin({ searchParams }: Props) {
           <ListaBarras
             itens={p.editais_top.map((e) => ({
               chave: e.slug,
-              rotulo: e.objeto ? `${assunto(e.objeto).titulo}${e.uf ? ` · ${e.municipio_nome ? `${e.municipio_nome}/` : ''}${e.uf}` : ''}` : `${e.slug} (já saiu do banco)`,
+              rotulo: e.objeto ? `${tituloSimples(e.objeto).titulo}${e.uf ? ` · ${e.municipio_nome ? `${e.municipio_nome}/` : ''}${e.uf}` : ''}` : `${e.slug} (já saiu do banco)`,
               n: e.n,
               href: e.objeto ? urlDoSite(`/edital/${e.slug}`) : undefined,
               extra: `${e.pessoas} pess.`,

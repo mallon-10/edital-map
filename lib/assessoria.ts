@@ -1,6 +1,6 @@
 import { formatarReais } from './planos';
 
-/** Edital resumido para a mensagem do WhatsApp (título já limpo por assunto()). */
+/** Edital resumido para a mensagem do WhatsApp (título já limpo por tituloSimples()). */
 export type EditalAssessoria = { slug: string; titulo: string; orgao: string; local: string; encerramento_em: string | null };
 
 /** Assessoria Edital Map: serviço avulso, separado do Pro. Escopo e preço final são confirmados na conversa. */

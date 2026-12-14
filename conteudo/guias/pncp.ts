@@ -106,7 +106,7 @@ export const guia: Guia = {
         {
           tipo: 'paragrafo',
           texto:
-            'O Edital Map é um site independente, não é um canal oficial do governo. Ele lê os dados abertos do PNCP a cada 3 horas e mostra as contratações ainda abertas a propostas num mapa do Brasil. A cobertura é das modalidades [pregão](/glossario/pregao), [concorrência](/glossario/concorrencia), [dispensa](/glossario/dispensa-de-licitacao) e credenciamento publicadas no PNCP. Compras que o órgão não publicou no portal, ou publicou em outra modalidade, não aparecem.',
+            'O Edital Map é um site independente, não é um canal oficial do governo. Ele lê os dados abertos do PNCP várias vezes ao dia e mostra as contratações ainda abertas a propostas num mapa do Brasil. A cobertura é das modalidades [pregão](/glossario/pregao), [concorrência](/glossario/concorrencia), [dispensa](/glossario/dispensa-de-licitacao) e credenciamento publicadas no PNCP. Compras que o órgão não publicou no portal, ou publicou em outra modalidade, não aparecem.',
         },
         {
           tipo: 'lista',
@@ -160,7 +160,7 @@ export const guia: Guia = {
     {
       pergunta: 'O Edital Map é um site do governo?',
       resposta:
-        'Não. O Edital Map é um site independente que lê os dados abertos do PNCP a cada 3 horas e organiza os editais abertos num mapa. Cada edital tem o link para a página oficial, que é a fonte que vale.',
+        'Não. O Edital Map é um site independente que lê os dados abertos do PNCP várias vezes ao dia e organiza os editais abertos num mapa. Cada edital tem o link para a página oficial, que é a fonte que vale.',
     },
   ],
   fontes: [

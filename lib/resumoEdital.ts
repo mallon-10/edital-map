@@ -1,6 +1,7 @@
 import { data, hora, moeda } from './formato';
 import { modalidadeCurta } from './participacao';
-import { assunto, nomeProprio } from './texto';
+import { nomeProprio } from './texto';
+import { tituloSimples } from './titulo';
 import type { Edital } from './tipos';
 
 export const NAO_INFORMADO = 'não informado pelo órgão';
@@ -38,7 +39,7 @@ export function minusculaInicial(t: string): string {
  */
 export function resumoOportunidade(e: Edital): string[] {
   const local = e.municipio_nome ? `${e.municipio_nome}/${e.uf}` : e.uf;
-  const frases = [`Este edital trata de ${minusculaInicial(assunto(e.objeto).titulo)}, ${comPreposicao(nomeProprio(e.orgao_nome))} (${local}).`];
+  const frases = [`Este edital trata de ${minusculaInicial(tituloSimples(e.objeto).titulo)}, ${comPreposicao(nomeProprio(e.orgao_nome))} (${local}).`];
   const modalidade = modalidadeCurta(e.modalidade_nome);
   if (modalidade) frases.push(`Modalidade: ${modalidade}.`);
   frases.push(`Valor estimado: ${moeda(e.valor_estimado) ?? NAO_INFORMADO}.`);

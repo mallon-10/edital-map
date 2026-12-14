@@ -5,10 +5,10 @@ import type { FiltrosTela } from './tipos';
 
 /**
  * Do que a pessoa acabou de buscar (ou do edital que abriu) ao alerta, sem recomeçar: o endereço de /alertas/novo leva
- * termo, UF, município, valor e modalidades. Raio, órgão e prazo ficam de fora: o alerta não guarda esses filtros, e a
+ * termo, UF, município, faixa de valor, ME/EPP e modalidades. Raio, órgão, prazo e publicação ficam de fora: o alerta não guarda esses filtros, e a
  * prévia não promete o que o envio não faz.
  */
-type FiltrosDoAlerta = Pick<FiltrosTela, 'q' | 'uf' | 'cidade' | 'valorMin' | 'modalidades'>;
+type FiltrosDoAlerta = Pick<FiltrosTela, 'q' | 'uf' | 'cidade' | 'valorMin' | 'modalidades'> & Partial<Pick<FiltrosTela, 'valorMax' | 'soMeEpp'>>;
 
 export function hrefAlertaDaBusca(f: FiltrosDoAlerta): string {
   const p = new URLSearchParams();
@@ -17,6 +17,8 @@ export function hrefAlertaDaBusca(f: FiltrosDoAlerta): string {
   if (f.uf) p.set('uf', f.uf);
   if (f.cidade) p.set('municipio', f.cidade.ibge);
   if (f.valorMin) p.set('valor', String(f.valorMin));
+  if (f.valorMax) p.set('valor_max', String(f.valorMax));
+  if (f.soMeEpp) p.set('meepp', '1');
   if (f.modalidades.length) p.set('modalidades', [...f.modalidades].sort((a, b) => a - b).join(','));
   const texto = p.toString();
   return texto ? `/alertas/novo?${texto}` : '/alertas/novo';
@@ -24,7 +26,7 @@ export function hrefAlertaDaBusca(f: FiltrosDoAlerta): string {
 
 /** O endereço de /alertas/novo trouxe algo da busca (não basta `de=radar`). */
 export function previaTemFiltro(p: URLSearchParams): boolean {
-  return ['q', 'uf', 'municipio', 'valor', 'modalidades'].some((n) => p.has(n));
+  return ['q', 'uf', 'municipio', 'valor', 'valor_max', 'meepp', 'modalidades'].some((n) => p.has(n));
 }
 
 /** Filtros da busca → formulário do alerta. Município vale sozinho: o radar aceita estados ou municípios, não os dois. */
@@ -37,9 +39,9 @@ export function rascunhoDaBusca(f: FiltrosDoAlerta): RascunhoRadar {
       ufs: !f.cidade && f.uf ? [f.uf] : [],
       municipios: f.cidade ? [f.cidade.ibge] : [],
       valorMin: f.valorMin,
-      valorMax: null,
+      valorMax: f.valorMax ?? null,
       modalidades: f.modalidades,
-      soMeEpp: false,
+      soMeEpp: f.soMeEpp ?? false,
     },
     f.cidade ? [f.cidade] : [],
   );

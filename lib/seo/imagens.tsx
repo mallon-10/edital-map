@@ -26,7 +26,7 @@ export function Compartilhar() {
         <div style={{ fontSize: 96, fontWeight: 700, letterSpacing: -2 }}>Edital Map</div>
       </div>
       <div style={{ fontSize: 48, marginTop: 40, lineHeight: 1.2 }}>Licitações abertas no Brasil, no mapa</div>
-      <div style={{ fontSize: 30, marginTop: 24, color: '#3e5373' }}>Editais do PNCP atualizados a cada 3 horas · editalmap.com.br</div>
+      <div style={{ fontSize: 30, marginTop: 24, color: '#3e5373' }}>Editais do PNCP atualizados várias vezes ao dia · editalmap.com.br</div>
     </div>
   );
 }

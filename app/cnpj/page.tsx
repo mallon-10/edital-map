@@ -18,11 +18,11 @@ export default async function PaginaCnpj() {
   return (
     <>
       <Cabecalho plano={plano} />
-      <main className="mx-auto flex w-full max-w-[640px] flex-col gap-5 px-4 py-10 text-[15px] leading-relaxed md:px-6">
-        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.015em] md:text-[32px]">Licitações para o seu CNPJ</h1>
+      <main className="mx-auto flex w-full max-w-[760px] flex-col gap-5 px-4 py-8 text-[15px] leading-relaxed md:px-6">
+        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.015em] md:text-[32px]">Veja o que o governo compra do que sua empresa vende</h1>
         <p className="text-ink-muted">
-          Digite o CNPJ: lemos a atividade da empresa na Receita e mostramos os editais abertos do seu segmento no seu estado, de todo
-          o PNCP.
+          Digite o CNPJ. Pela atividade da empresa na Receita, mostramos as licitações abertas do seu ramo, quanto valem, quem está
+          comprando e onde.
         </p>
         <BuscaCnpj />
         <p className="text-[13px] text-ink-muted">

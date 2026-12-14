@@ -1,51 +1,47 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { trocarEndereco } from '@/lib/cliente/endereco';
-import { registrar } from '@/lib/cliente/registrar';
-import { guardarUltimaBusca, guardarVolta, tomarVolta, type Volta } from '@/lib/cliente/volta';
-import type { Raio } from '@/lib/geo';
-import { buscaDoCampo, filtrosAtivos, normalizarTela, ordemEfetiva, paraParametros, recursosUsados } from '@/lib/filtros';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PainelCnpj } from '@/components/cnpj/PainelCnpj';
+import { LARGURA_AMPLA } from '@/components/ui/estilos';
+import { hrefAlertaDaBusca } from '@/lib/alertaDaBusca';
 import { consultarCnpj, type RespostaCnpj } from '@/lib/cliente/cnpj';
+import { trocarEndereco } from '@/lib/cliente/endereco';
 import { medir } from '@/lib/cliente/medir';
 import { rastrear } from '@/lib/cliente/rastrear';
-import { hrefAlertaDaBusca } from '@/lib/alertaDaBusca';
+import { registrar } from '@/lib/cliente/registrar';
+import { guardarUltimaBusca, guardarVolta, tomarVolta, type Volta } from '@/lib/cliente/volta';
+import { FILTROS_VAZIOS, normalizarTela, ordemEfetiva, paraParametros, recursosUsados } from '@/lib/filtros';
 import { moedaCurta } from '@/lib/formato';
-import { juntarEditais, precisaRealinhar, proximaPagina, temMais, textoDoResultado, tituloDaBusca } from '@/lib/inicio';
+import type { Raio } from '@/lib/geo';
+import { juntarEditais, proximaPagina, temMais, tituloDaBusca } from '@/lib/inicio';
 import { ofertaDaBusca } from '@/lib/ofertaBusca';
-import { segmentoDaBusca } from '@/lib/rastreio';
-import { urlDosPontos } from '@/lib/pontosMapa';
 import { resumirPontos } from '@/lib/painel';
+import { urlDosPontos } from '@/lib/pontosMapa';
+import { segmentoDaBusca } from '@/lib/rastreio';
 import { temTermo } from '@/lib/relevancia/termos';
 import type { Cidade, EditalResumo, FiltrosTela, Ordem, PontoMapa, ResultadoBusca } from '@/lib/tipos';
-import { mesmaBusca, telaPelaRolagem, urlDaBusca, type EstadoTela, type Tela, type Vista } from '@/lib/urlBusca';
-import { BarraCelular } from './BarraCelular';
-import { FaixaOferta } from './FaixaOferta';
-import { Mapa } from './Mapa';
+import { mesmaBusca, urlDaBusca, type EstadoTela, type Vista } from '@/lib/urlBusca';
 import { CartaoCurso } from './CartaoCurso';
-import { Atalhos, AtalhosComTotais } from './inicio/Atalhos';
+import { Mapa } from './Mapa';
+import { Abertura, indicadoresDaAbertura } from './inicio/Abertura';
+import { BarraFiltros, FiltrosRapidos, SeletorVista } from './inicio/BarraFiltros';
 import { BuscaPrincipal } from './inicio/BuscaPrincipal';
-import { CartaoTopo } from './inicio/CartaoTopo';
-import { Chips } from './inicio/Chips';
+import { CabecalhoResultados } from './inicio/CabecalhoResultados';
 import { ColunaLista } from './inicio/ColunaLista';
 import { FolhaFiltros } from './inicio/FolhaFiltros';
-import { IconeExpandir, IconeRecolher } from './inicio/Icones';
+import { IconeFechar, IconeLista, IconeMapa } from './inicio/Icones';
 import { OfertaBusca } from './inicio/OfertaBusca';
-import { OndeMaisCompram } from './inicio/OndeMaisCompram';
-import { ValorEmJogo } from './inicio/ValorEmJogo';
+import { ResumoMercado } from './inicio/ResumoMercado';
 
-const VAZIO: FiltrosTela = { q: '', uf: '', cidade: null, valorMin: null, modalidades: [], seteDias: false, orgao: null, raio: null };
 const ERRO_LISTA = 'Não foi possível buscar agora. Confira a conexão e tente de novo.';
 const ERRO_MAPA = 'Não foi possível carregar o mapa agora.';
 const TEMPO_LIMITE_MS = 20_000;
 
-/** Abaixo de lg (1024 px): uma página que rola, com o mapa em cima e a lista embaixo; a parte em que está entra no endereço. */
-const ehCelular = () => window.matchMedia('(max-width: 1023px)').matches;
+/** Abaixo de lg (1024 px) a lista vem primeiro e o mapa é uma tela à parte. */
+const CONSULTA_CELULAR = '(max-width: 1023px)';
+const ehCelular = () => window.matchMedia(CONSULTA_CELULAR).matches;
 /** Rolagem suave, menos para quem pediu ao sistema menos movimento. */
 const comportamento = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-/** Depois de um toque em Mapa ou Lista, a rolagem (suave) não decide o item ativo da barra enquanto anda. */
-const ESPERA_ROLAGEM_MS = 1000;
 
 /** Busca JSON da API. O erro lançado sempre traz texto em português: o da API, quando houver, ou o `padrao`. */
 async function obter<T>(url: string, padrao: string): Promise<T> {
@@ -75,7 +71,7 @@ const mensagem = (e: unknown, padrao: string) => (e instanceof Error && e.messag
 
 /** Evento "busca" com o total achado (null: a busca falhou). */
 function registrarBusca(f: FiltrosTela, total: number | null) {
-  registrar('busca', { q: f.q.trim() || null, uf: f.uf || null, dias: f.seteDias ? 7 : null, total });
+  registrar('busca', { q: f.q.trim() || null, uf: f.uf || null, dias: f.dias, total });
   const parametros = { segmento: segmentoDaBusca(f.q), uf: f.uf || null };
   rastrear('search_performed', parametros);
   if (total !== null) rastrear('search_results_viewed', { ...parametros, resultados: total });
@@ -83,42 +79,42 @@ function registrarBusca(f: FiltrosTela, total: number | null) {
 
 type Props = {
   filtrosIniciais: FiltrosTela;
-  /** Vista, parte do celular, página e ordem lidas do endereço. */
+  /** Vista, página e ordem lidas do endereço. */
   estadoInicial: EstadoTela;
   /** Lista da busca do endereço, já consultada no servidor. */
   inicial: ResultadoBusca;
   agoraInicial: string;
   atualizadoEm: string | null;
-  /** Cartão da oferta do Pro embaixo do cartão do topo (mostrarOferta, decidido no servidor). */
+  /** Publicados nos últimos 7 dias em todo o Brasil (null: a consulta falhou). Só aparece na abertura, sem busca. */
+  novasEmSete: number | null;
+  /** Oferta do Pro junto da busca (mostrarOferta, decidido no servidor). */
   oferta: boolean;
-  /** Editais abertos no Brasil de cada atalho de assunto (slug → total ou null), chegando depois do HTML. */
-  totaisAtalhos: Promise<Record<string, number | null>>;
   /** Pontos do mapa da busca do endereço, chegando depois do HTML (null: sem filtros, vêm da CDN, ou falhou). */
   pontosIniciais: Promise<PontoMapa[] | null> | null;
 };
 
 /** Parte do estado guardada ao sair da página (o resto da Volta é calculado na hora de guardar). */
-type Guardavel = Pick<Volta, 'filtros' | 'resultado' | 'tela' | 'selecionadoId'>;
+type Guardavel = Pick<Volta, 'filtros' | 'resultado' | 'selecionadoId'>;
 
-export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInicial, atualizadoEm, oferta, totaisAtalhos, pontosIniciais }: Props) {
+/**
+ * Tela de busca (página inicial): campo, filtros presos no topo e os resultados em lista, mapa ou os dois lado a lado. Guarda a
+ * busca no endereço, restaura tudo na volta do edital e mede a busca.
+ */
+export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInicial, atualizadoEm, novasEmSete, oferta, pontosIniciais }: Props) {
   const [filtros, setFiltros] = useState<FiltrosTela>(filtrosIniciais);
-  // Celular: a parte da página pedida por último (botão da barra, cidade escolhida ou aviso na lista), guardada
-  // no endereço (`tela=lista` abre a página rolada até a lista). Só muda por ação explícita, nunca pela rolagem.
-  const [tela, setTela] = useState<Tela>(estadoInicial.tela);
-  // Lista ou Mapa (alternador no topo dos resultados), página e ordem da lista: vão no endereço e não contam como busca.
+  // Lista, mapa ou os dois; a página e a ordem da lista. Vão no endereço e não contam como busca.
   const [vista, setVista] = useState<Vista>(estadoInicial.vista);
+  // O mapa (biblioteca e fundo) só é baixado onde aparece: no celular, só na vista Mapa. null = ainda não se sabe a largura.
+  const [celular, setCelular] = useState<boolean | null>(null);
   // Lista que carrega ao rolar: a primeira página que o endereço pediu (as seguintes se juntam embaixo, fora do endereço).
   const primeiraPagina = useRef(estadoInicial.pagina);
   const [carregandoMais, setCarregandoMais] = useState(false);
   const [erroMais, setErroMais] = useState<string | null>(null);
   const [ordem, setOrdem] = useState<Ordem | null>(estadoInicial.ordem);
-  // Item aceso na barra de baixo: segue a rolagem. Fica fora do endereço: o replaceState do Next durante uma navegação
-  // pendente (tocar num card e rolar um pouco) a descartaria.
-  const [ativoBarra, setAtivoBarra] = useState<Tela>(estadoInicial.vista === 'lista' ? 'lista' : estadoInicial.tela);
   const [resultado, setResultado] = useState<ResultadoBusca>(inicial);
   // Última busca já respondida: a oferta só muda com o resultado na tela (nunca com um total velho, nem ao trocar a ordem).
   const [buscaPronta, setBuscaPronta] = useState<{ filtros: FiltrosTela; total: number } | null>({ filtros: filtrosIniciais, total: inicial.total });
-  // Campo da busca com um CNPJ: a empresa e os segmentos aparecem embaixo da barra (a busca só roda em "Ver editais").
+  // Campo da busca com um CNPJ: a empresa e as categorias aparecem embaixo dele (a busca só roda em "Ver editais").
   const [cnpj, setCnpj] = useState<
     { estado: 'carregando' } | { estado: 'erro'; erro: string } | { estado: 'ok'; r: RespostaCnpj } | null
   >(null);
@@ -135,13 +131,11 @@ export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInici
   const [erroLista, setErroLista] = useState<string | null>(null);
   const [erroMapa, setErroMapa] = useState<string | null>(null);
   const [pontos, setPontos] = useState<PontoMapa[]>([]);
-  // Falso até o primeiro mapa chegar: antes disso o resumo (UFs, valor, municípios) ainda não existe.
+  // Falso enquanto os pontos da busca atual não chegam: a soma dos valores e o resumo do mercado esperam por eles.
   const [pontosProntos, setPontosProntos] = useState(false);
-  const [selecionadoId, setSelecionadoId] = useState<string | null>(inicial.editais[0]?.id ?? null);
+  const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
   const [folhaAberta, setFolhaAberta] = useState(false);
-  // Mapa em tela cheia (botão no canto do mapa; Esc ou o mesmo botão saem).
-  const [mapaCheio, setMapaCheio] = useState(false);
-  // Erro do Exportar (o botão fica no cartão do topo, o aviso na lista); some quando a busca muda.
+  // Erro do Exportar (o botão fica no cabeçalho dos resultados, o aviso na lista); some quando a busca muda.
   const [erroExportar, setErroExportar] = useState<string | null>(null);
   // Falso até o primeiro filtro mudado pelo usuário: o foco do mapa na abertura (link direto, volta do edital) não anima.
   const [animarFoco, setAnimarFoco] = useState(false);
@@ -150,20 +144,15 @@ export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInici
   // Numeração dos pedidos: só a resposta do pedido mais recente pode mudar a tela.
   const pedidoLista = useRef(0);
   const pedidoMapa = useRef(0);
-  // Para voltar do edital no mesmo lugar: a área da lista e a posição dela, a posição da página
-  // (quando a página inteira rola), a busca do mapa e o estado da tela.
-  const listaRef = useRef<HTMLDivElement>(null);
-  const rolagem = useRef(0);
-  const rolagemPendente = useRef<number | null>(null);
+  // Para voltar do edital no mesmo lugar: a posição da página, a busca do mapa e o estado da tela.
   const rolagemPagina = useRef(0);
   const rolagemPaginaPendente = useRef<number | null>(null);
-  const filtrosDoMapa = useRef<FiltrosTela>(VAZIO);
+  const filtrosDoMapa = useRef<FiltrosTela>(FILTROS_VAZIOS);
   const paraGuardar = useRef<Guardavel | null>(null);
-  // Celular: início da lista (alvo do botão Lista) e até quando a rolagem não decide o item ativo da barra.
+  // Começo dos resultados, para onde a página vai quando a busca muda com a pessoa lá embaixo na lista.
   const inicioLista = useRef<HTMLElement>(null);
-  const ignorarRolagemAte = useRef(0);
-  const rolarDepois = useRef(false);
-  // O que vai no endereço além dos filtros (vista, tela, página, ordem), sempre o mais recente (callbacks antigos leem daqui).
+  const rolarDepois = useRef<'topo' | 'resultados' | null>(null);
+  // O que vai no endereço além dos filtros (vista, página, ordem), sempre o mais recente (callbacks antigos leem daqui).
   const estadoAtual = useRef<EstadoTela>(estadoInicial);
   /** Escreve a busca no endereço com o estado atual mais as mudanças (sem recarregar nem criar entrada no histórico). */
   const escreverEndereco = useCallback((f: FiltrosTela, mudancas: Partial<EstadoTela> = {}) => {
@@ -174,15 +163,13 @@ export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInici
   const painel = useMemo(() => resumirPontos(pontos), [pontos]);
   const parametrosBusca = paraParametros(filtros, { ordem }).toString();
   useEffect(() => setErroExportar(null), [parametrosBusca]);
-  const valorTotal = moedaCurta(painel.valorTotal);
-  const resumo = pontosProntos
-    ? `${valorTotal ? `${valorTotal} em valor estimado` : 'Valor não informado'} · ${painel.ufs} ${painel.ufs === 1 ? 'UF' : 'UFs'}`
-    : 'Carregando o resumo…';
-  const selecionado = resultado.editais.find((e) => e.id === selecionadoId) ?? resultado.editais[0] ?? null;
+  // O mapa não recebe a cidade sozinha (mostra todas): aí a soma dos pontos não é a da lista.
+  const somaVale = pontosProntos && !(filtros.cidade && !filtros.raio);
+  const valorTotal = somaVale ? moedaCurta(painel.valorTotal) : null;
+  const selecionado = resultado.editais.find((e) => e.id === selecionadoId) ?? null;
   const comTermo = temTermo(filtros.q);
-  // Com termo, a oferta fala da busca e vem no topo dos resultados, no lugar da faixa genérica: nunca as duas.
+  const comBusca = paraParametros(filtros).toString() !== '';
   const ofertaBuscada = oferta && buscaPronta ? ofertaDaBusca(buscaPronta.filtros, buscaPronta.total) : null;
-  const naLista = vista === 'lista';
   // Sede do município filtrado (com ou sem raio): o mapa vai até ela; com raio, ela é o centro do círculo.
   const centro = filtros.cidade ? centros[filtros.cidade.ibge] : undefined;
   const sedeMapa = centro ?? null;
@@ -190,52 +177,38 @@ export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInici
     () => (centro && filtros.raio ? { lng: centro[0], lat: centro[1], km: filtros.raio } : null),
     [centro, filtros.raio],
   );
+  const soMapa = vista === 'mapa';
+  const mostrarMapa = celular !== null && (soMapa || (vista === 'combinada' && !celular));
 
-  /** Troca a tela do celular e escreve a busca no endereço (sem recarregar a página nem criar entrada no histórico). */
-  const trocarTela = useCallback(
-    (nova: Tela, f: FiltrosTela) => {
-      setTela(nova);
-      escreverEndereco(f, { tela: nova });
-    },
-    [escreverEndereco],
-  );
-
-  /** Celular: leva a página ao mapa (topo) ou ao início da lista. No computador as duas estão na tela: não rola. */
-  const rolarPara = useCallback((t: Tela, jeito: ScrollBehavior = comportamento()) => {
-    if (!ehCelular()) return;
-    ignorarRolagemAte.current = Date.now() + ESPERA_ROLAGEM_MS;
-    if (t === 'lista') inicioLista.current?.scrollIntoView({ behavior: jeito, block: 'start' });
-    else window.scrollTo({ top: 0, behavior: jeito });
+  useEffect(() => {
+    const consulta = window.matchMedia(CONSULTA_CELULAR);
+    const mudou = () => setCelular(consulta.matches);
+    mudou();
+    consulta.addEventListener('change', mudou);
+    return () => consulta.removeEventListener('change', mudou);
   }, []);
 
-  /** Celular: vai ao mapa ou à lista (barra de baixo, cidade escolhida ou aviso na lista). */
-  const irPara = useCallback(
-    (t: Tela, f: FiltrosTela) => {
-      trocarTela(t, f);
-      setAtivoBarra(t);
-      rolarPara(t);
-    },
-    [trocarTela, rolarPara],
-  );
-
-  // A faixa geral sai do topo junto com a busca e muda a altura da página: rolar antes do desenho passaria do ponto.
+  // A abertura sai da tela junto com a busca e muda a altura da página: rolar antes do desenho erraria o destino.
   useEffect(() => {
-    if (!rolarDepois.current) return;
-    rolarDepois.current = false;
-    if (ehCelular()) rolarPara('lista');
-    else inicioLista.current?.scrollIntoView({ behavior: comportamento(), block: 'start' });
-  }, [filtros, rolarPara]);
+    const destino = rolarDepois.current;
+    if (!destino) return;
+    rolarDepois.current = null;
+    if (destino === 'topo') window.scrollTo({ top: 0, behavior: comportamento() });
+    // Quem mudou um filtro no topo continua onde está; quem estava no meio da lista volta ao começo dela.
+    else if ((inicioLista.current?.getBoundingClientRect().top ?? 0) < 0) inicioLista.current?.scrollIntoView({ block: 'start' });
+  }, [filtros]);
 
+  /**
+   * 'ok', 'erro' (falha) ou 'velho' (um pedido mais novo tomou o lugar: esta resposta não vale).
+   * `aoTerminar`: total achado (null se falhou); não roda quando um pedido mais novo tomou o lugar.
+   */
   const carregarLista = useCallback(
-    /** 'ok', 'erro' (falha) ou 'velho' (um pedido mais novo tomou o lugar: esta resposta não vale). */
-    /** `aoTerminar`: total achado (null se falhou); não roda quando um pedido mais novo tomou o lugar. */
     async (
       f: FiltrosTela,
       lista: { pagina?: number; ordem?: Ordem | null; aoTerminar?: (total: number | null) => void } = {},
     ): Promise<'ok' | 'erro' | 'velho'> => {
       const id = ++pedidoLista.current;
-      // Posições de uma volta do edital que ainda não foram aplicadas são da lista antiga: não valem para a nova.
-      rolagemPendente.current = null;
+      // A posição de uma volta do edital que ainda não foi aplicada é da lista antiga: não vale para a nova.
       rolagemPaginaPendente.current = null;
       setCarregandoLista(true);
       setErroMais(null);
@@ -246,7 +219,7 @@ export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInici
         setResultado(novo);
         lista.aoTerminar?.(novo.total);
         if (f.q.trim()) medir('buscou', { chave: 'dia' });
-        setSelecionadoId(novo.editais[0]?.id ?? null);
+        setSelecionadoId(null);
         setAgora(new Date());
         setErroLista(null);
         return 'ok';
@@ -254,20 +227,19 @@ export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInici
         if (id !== pedidoLista.current) return 'velho';
         lista.aoTerminar?.(null);
         setErroLista(mensagem(e, ERRO_LISTA));
-        // No celular o aviso aparece na lista, embaixo do mapa: a página rola até ele.
-        if (ehCelular()) irPara('lista', f);
         return 'erro';
       } finally {
         if (id === pedidoLista.current) setCarregandoLista(false);
       }
     },
-    [irPara],
+    [],
   );
 
   /** `pronto`: os pontos que o servidor já mandou com a página (sem eles, ou se falharam, pede a /api/mapa). */
   const carregarMapa = useCallback(async (f: FiltrosTela, pronto?: Promise<PontoMapa[] | null> | null) => {
     const id = ++pedidoMapa.current;
     filtrosDoMapa.current = f;
+    setPontosProntos(false);
     try {
       // Os mesmos parâmetros da lista (o servidor ignora a cidade sem raio no mapa).
       // A promessa que vem do servidor é a do React: o `.catch()` dela não devolve outra promessa, então `await` com try.
@@ -297,68 +269,18 @@ export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInici
 
   // Estado que a página guarda ao sair (a limpeza do efeito de montagem não enxerga o estado novo).
   useEffect(() => {
-    paraGuardar.current = { filtros, resultado, tela, selecionadoId };
-  }, [filtros, resultado, tela, selecionadoId]);
+    paraGuardar.current = { filtros, resultado, selecionadoId };
+  }, [filtros, resultado, selecionadoId]);
 
-  // Última busca, para os links Mapa e Lista da barra do celular nas outras páginas.
+  // Última busca, para o "Buscar" da barra do celular nas outras páginas.
   useEffect(() => guardarUltimaBusca(urlDaBusca(filtros, { ordem })), [filtros, ordem]);
 
-  // Celular: a barra acende Mapa ou Lista conforme a parte da página que está na tela. Só o item aceso muda: nada de
-  // `tela` nem de endereço (replaceState), que cancelaria uma ida ao edital ainda carregando. A volta do edital usa a
-  // posição da página (rolagemPagina). Um quadro por vez; parado durante a rolagem pedida pela barra.
+  // Volta do edital: devolve a página à posição em que estava.
   useEffect(() => {
-    let quadro = 0;
-    const medir = () => {
-      quadro = 0;
-      const inicio = inicioLista.current;
-      if (!inicio || !ehCelular() || Date.now() < ignorarRolagemAte.current) return;
-      // Vista Lista: não há mapa na página; a barra fica em Lista.
-      if (estadoAtual.current.vista === 'lista') return;
-      const raiz = document.documentElement;
-      const nova = telaPelaRolagem({
-        topoLista: inicio.getBoundingClientRect().top,
-        alturaJanela: window.innerHeight,
-        noFim: window.scrollY > 0 && window.scrollY + window.innerHeight >= raiz.scrollHeight - 2,
-      });
-      setAtivoBarra(nova);
-    };
-    const rolar = () => {
-      if (!quadro) quadro = requestAnimationFrame(medir);
-    };
-    window.addEventListener('scroll', rolar, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', rolar);
-      cancelAnimationFrame(quadro);
-    };
-  }, []);
-
-  // Mapa em tela cheia: a página de baixo não rola e Esc sai.
-  useEffect(() => {
-    if (!mapaCheio) return;
-    const raiz = document.documentElement;
-    const overflow = raiz.style.overflow;
-    raiz.style.overflow = 'hidden';
-    const tecla = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMapaCheio(false);
-    };
-    document.addEventListener('keydown', tecla);
-    return () => {
-      raiz.style.overflow = overflow;
-      document.removeEventListener('keydown', tecla);
-    };
-  }, [mapaCheio]);
-
-  // Volta do edital: devolve a página e a lista às posições em que estavam (a lista, quando estiver visível).
-  useEffect(() => {
-    if (rolagemPaginaPendente.current !== null) {
-      window.scrollTo(0, rolagemPaginaPendente.current);
-      rolagemPaginaPendente.current = null;
-    }
-    const lista = listaRef.current;
-    if (rolagemPendente.current === null || !lista || lista.clientHeight === 0) return;
-    lista.scrollTop = rolagemPendente.current;
-    rolagemPendente.current = null;
-  }, [resultado, tela]);
+    if (rolagemPaginaPendente.current === null) return;
+    window.scrollTo(0, rolagemPaginaPendente.current);
+    rolagemPaginaPendente.current = null;
+  }, [resultado]);
 
   // Posição da página ao sair. A limpeza de um efeito de layout roda antes de o Next levar a página nova ao topo;
   // a do useEffect abaixo (que guarda a volta e vem depois desta) pode rodar já com a página nova na tela.
@@ -369,28 +291,22 @@ export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInici
     [carregarMapa, filtrosIniciais, estadoInicial],
   );
 
-  // Montagem: voltando do edital (mesmo endereço), restaura busca, lista, tela e posições; senão, vale o que o servidor
+  // Montagem: voltando do edital (mesmo endereço), restaura busca, lista e posição; senão, vale o que o servidor
   // desenhou. Ao sair da página (ir ao edital, a outra aba), guarda o estado para a volta.
   useEffect(() => {
     const volta = tomarVolta(window.location.pathname + window.location.search);
     if (volta) {
       setFiltros(volta.filtros);
-      setTela(volta.tela);
-      estadoAtual.current = { ...estadoAtual.current, tela: volta.tela };
-      setAtivoBarra(estadoAtual.current.vista === 'lista' ? 'lista' : volta.tela);
       setResultado(volta.resultado);
       setBuscaPronta({ filtros: volta.filtros, total: volta.resultado.total });
       setSelecionadoId(volta.selecionadoId);
-      // Os prazos ("encerra em 2 dias") contam a partir de agora, não da hora em que a lista foi guardada.
+      // Os prazos ("restam 2 dias") contam a partir de agora, não da hora em que a lista foi guardada.
       setAgora(new Date());
-      rolagemPendente.current = volta.rolagem;
       rolagemPaginaPendente.current = volta.rolagemPagina ?? null;
       void carregarMapa(volta.filtrosMapa);
     } else {
       // Endereço canônico (ordem dos parâmetros, valores inválidos fora): a volta compara por ele.
       trocarEndereco(urlDaBusca(filtrosIniciais, estadoInicial));
-      // Celular com `tela=lista` no endereço (botão Lista de outra página, link compartilhado): abre rolada até a lista.
-      if (estadoInicial.tela === 'lista') rolarPara('lista', 'auto');
       // Busca que chegou pronta no endereço (link do CNPJ, anúncio, compartilhada): conta, com o total do servidor.
       if (filtrosIniciais.q.trim()) registrarBusca(filtrosIniciais, inicial.total);
       // A lista veio pronta do servidor; os pontos da mesma busca vêm com a página (ou da CDN, sem filtros).
@@ -401,106 +317,63 @@ export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInici
       if (!atual) return;
       guardarVolta({
         ...atual,
-        endereco: urlDaBusca(atual.filtros, { ...estadoAtual.current, tela: atual.tela }),
+        endereco: urlDaBusca(atual.filtros, estadoAtual.current),
         filtrosMapa: filtrosDoMapa.current,
-        rolagem: rolagem.current,
         rolagemPagina: rolagemPagina.current,
       });
     };
-  }, [carregarMapa, rolarPara, filtrosIniciais, estadoInicial, inicial.total, pontosIniciais]);
+  }, [carregarMapa, filtrosIniciais, estadoInicial, inicial.total, pontosIniciais]);
 
-  /** Depois do desenho da resposta: o que vem antes da lista pode ter mudado de altura. */
-  function realinharLista() {
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const lista = inicioLista.current;
-        if (lista && precisaRealinhar(lista.getBoundingClientRect().top)) lista.scrollIntoView({ block: 'start' });
-      }),
-    );
+  /** Troca a vista e escreve no endereço. Não busca de novo: os pontos já estão carregados (ou são pedidos outra vez, se falharam). */
+  function mudarVista(v: Vista) {
+    if (v === vista) return;
+    setVista(v);
+    escreverEndereco(filtros, { vista: v });
+    if (ehCelular()) window.scrollTo({ top: 0 });
+    if (v !== 'lista' && erroMapa !== null) void carregarMapa(filtrosDoMapa.current);
   }
 
   /** Aplica filtros novos: a lista sempre; o mapa só quando muda o que ele recebe. Toda mudança respondida grava o evento "busca". */
-  function aplicar(pedido: FiltrosTela, opcoes: { abrirLista?: boolean; rolar?: boolean } = {}) {
+  function aplicar(pedido: FiltrosTela, opcoes: { aoTopo?: boolean; vista?: Vista } = {}) {
     // Sem município não há raio (trocar a UF ou tirar a cidade tira o raio também).
     const novo = normalizarTela(pedido);
     // O mapa recebe tudo menos a cidade sozinha; com raio, recebe a cidade e o raio.
     const mudouMapa = paraParametros(novo, { comCidade: false }).toString() !== paraParametros(filtros, { comCidade: false }).toString();
-    // Cidade nova (pelo mapa, pelo painel ou pela folha de Filtros): no celular a página rola até a lista dela.
-    const cidadeNova = Boolean(novo.cidade && novo.cidade.ibge !== filtros.cidade?.ibge);
     setFiltros(novo);
     setAnimarFoco(true);
     // Filtro novo começa na página 1 (a ordem escolhida fica).
     primeiraPagina.current = 1;
-    estadoAtual.current = { ...estadoAtual.current, pagina: 1 };
-    if (opcoes.rolar) {
-      // Quem pediu uma busca vai aos resultados nas duas larguras; a rolagem sai depois do desenho (efeito abaixo).
-      rolarDepois.current = true;
-      trocarTela(ehCelular() ? 'lista' : tela, novo);
-      if (ehCelular()) setAtivoBarra('lista');
-    } else if ((opcoes.abrirLista || cidadeNova) && ehCelular()) irPara('lista', novo);
-    else trocarTela(tela, novo);
+    // Quem buscou pelo campo volta ao topo, com o campo e os resultados na mesma tela (efeito acima, depois do desenho).
+    rolarDepois.current = opcoes.aoTopo ? 'topo' : 'resultados';
+    if (opcoes.vista) setVista(opcoes.vista);
+    escreverEndereco(novo, { pagina: 1, ...(opcoes.vista ? { vista: opcoes.vista } : {}) });
     for (const recurso of recursosUsados(filtros, novo)) registrar('usou_recurso', { recurso });
     void carregarLista(novo, {
       aoTerminar: (total) => {
         registrarBusca(novo, total);
         setBuscaPronta(total === null ? null : { filtros: novo, total });
-        if (opcoes.rolar && total !== null) realinharLista();
       },
     });
     // Repetir a busca depois de um erro do mapa tenta o mapa de novo.
     if (mudouMapa || erroMapa !== null) void carregarMapa(novo);
   }
 
+  /** Busca pelo campo ou por um exemplo: o lugar e os outros filtros continuam valendo (aparecem logo abaixo do campo). */
+  function buscar(q: string) {
+    aplicar({ ...filtros, q }, { aoTopo: true });
+  }
+
   // O Mapa guarda o callback numa ref atualizada a cada render: uma função comum basta.
+  // No mapa em tela inteira, escolher a cidade mostra os editais dela (no celular, a lista).
   function escolherCidade(c: Cidade) {
-    // Também rola até a lista quando a cidade já era a escolhida, o que `cidadeNova` não cobre.
-    aplicar({ ...filtros, cidade: c }, { abrirLista: true });
+    aplicar({ ...filtros, cidade: c }, soMapa ? { vista: 'combinada', aoTopo: true } : {});
   }
 
   const fecharFolha = useCallback(() => setFolhaAberta(false), []);
 
-  /** Atalho de assunto: busca o termo com os filtros de agora (como digitar no campo). */
-  function escolherAtalho(termo: string) {
-    aplicar({ ...filtros, q: termo }, { rolar: true });
-  }
-
   /** Mouse sobre um card (computador): o ponto dele acende no mapa. Clicar abre o edital. */
   function selecionar(e: EditalResumo) {
     setSelecionadoId(e.id);
-  }
-
-  /** "Ver os N editais" do cartão do topo: leva à lista (no celular, também acende Lista na barra). */
-  function verEditais() {
-    if (ehCelular()) irPara('lista', filtros);
-    else inicioLista.current?.scrollIntoView({ behavior: comportamento(), block: 'start' });
-  }
-
-  /**
-   * Lista | Mapa: troca a tela e escreve a vista no endereço (uma escrita). Não busca de novo: os pontos
-   * do mapa já estão carregados; se o mapa tinha falhado (ou não chegou), ir ao Mapa pede de novo a mesma busca dele.
-   */
-  function mudarVista(v: Vista) {
-    if (v === vista) return;
-    setVista(v);
-    // Na Lista a "tela" do celular não existe (fica como está); no Mapa a página começa no mapa.
-    if (v === 'mapa') setTela('mapa');
-    escreverEndereco(filtros, v === 'mapa' ? { vista: v, tela: 'mapa' } : { vista: v });
-    setAtivoBarra(v === 'lista' ? 'lista' : 'mapa');
-    if (ehCelular()) {
-      ignorarRolagemAte.current = Date.now() + ESPERA_ROLAGEM_MS;
-      window.scrollTo({ top: 0 });
-    }
-    if (v === 'mapa' && (erroMapa !== null || !pontosProntos)) void carregarMapa(filtrosDoMapa.current);
-  }
-
-  /** Barra do celular: Mapa leva ao topo (e liga o mapa se estava na vista Lista); Lista rola até o começo da lista. */
-  function aoBarra(t: Tela) {
-    if (t === 'mapa') {
-      if (vista !== 'mapa') mudarVista('mapa');
-      else irPara('mapa', filtros);
-    } else {
-      irPara('lista', filtros);
-    }
   }
 
   /**
@@ -539,163 +412,167 @@ export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInici
     }
   }
 
+  const campo = (
+    <>
+      <BuscaPrincipal q={filtros.q} carregando={carregandoLista} destaque={!comBusca} aoBuscar={buscar} aoCnpj={verCnpj} />
+      {cnpj ? (
+        <div className="relative mt-2 text-left motion-safe:animate-entrar">
+          {cnpj.estado === 'carregando' ? (
+            <p role="status" className="rounded-lg border border-line bg-raised p-4 text-sm text-ink-muted">
+              Consultando o CNPJ…
+            </p>
+          ) : cnpj.estado === 'erro' ? (
+            <p role="alert" className="rounded-lg bg-pin-soft p-4 pr-12 text-sm text-pin-strong">
+              {cnpj.erro}
+            </p>
+          ) : (
+            <PainelCnpj
+              key={cnpj.r.empresa.razao}
+              r={cnpj.r}
+              aoVer={(q, uf) => {
+                setCnpj(null);
+                aplicar({ ...FILTROS_VAZIOS, q, uf }, { aoTopo: true });
+              }}
+            />
+          )}
+          <button
+            type="button"
+            onClick={() => setCnpj(null)}
+            aria-label="Fechar"
+            className="absolute right-1 top-1 flex size-11 items-center justify-center rounded-sm text-ink-muted hover:bg-sunken"
+          >
+            <IconeFechar className="size-4" />
+          </button>
+        </div>
+      ) : null}
+    </>
+  );
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      {/* Espaço entre a busca e os chips só a partir de lg: no celular os chips ficam escondidos (estão na folha). */}
-      <div className="mx-auto w-full max-w-[1200px] shrink-0 px-4 pt-1 lg:space-y-3 lg:px-6 lg:pt-2">
-        <BuscaPrincipal
-          q={filtros.q}
-          uf={filtros.uf}
-          carregando={carregandoLista}
-          filtrosAtivos={filtrosAtivos(filtros)}
-          // Celular: o campo não mostra o lugar, então município e raio continuam enquanto a UF for a mesma.
-          aoBuscar={(q, uf) => aplicar(buscaDoCampo(filtros, q, uf, { manterCidade: ehCelular() }), { rolar: true })}
-          aoCnpj={verCnpj}
-          aoAbrirFiltros={() => setFolhaAberta(true)}
-        />
-        {cnpj ? (
-          <div className="relative mt-3">
-            {cnpj.estado === 'carregando' ? (
-              <p role="status" className="rounded-[22px] bg-raised p-5 text-sm text-ink-muted">Consultando o CNPJ na Receita…</p>
-            ) : cnpj.estado === 'erro' ? (
-              <p role="alert" className="rounded-[22px] bg-pin-soft p-5 pr-12 text-sm text-pin-strong">{cnpj.erro}</p>
-            ) : (
-              <PainelCnpj
-                key={cnpj.r.empresa.razao}
-                r={cnpj.r}
-                aoVer={(q, uf) => {
-                  setCnpj(null);
-                  aplicar(buscaDoCampo(filtros, q, uf, { manterCidade: false }), { rolar: true });
-                }}
-              />
-            )}
-            <button
-              type="button"
-              onClick={() => setCnpj(null)}
-              aria-label="Fechar"
-              className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-full text-lg text-ink-muted hover:bg-sunken"
-            >
-              ×
-            </button>
+    <div className="flex flex-col">
+      <div className={LARGURA_AMPLA}>
+        {comBusca ? (
+          <div className="max-w-[720px] pb-2 pt-3 lg:pt-4">{campo}</div>
+        ) : (
+          <Abertura indicadores={indicadoresDaAbertura({ abertas: resultado.total, novasEmSete, valor: valorTotal })} aoBuscar={buscar}>
+            {campo}
+          </Abertura>
+        )}
+      </div>
+      {/* Filtros presos no topo enquanto a lista rola. */}
+      <div className="sticky top-0 z-30 border-b border-line bg-surface">
+        <div className={`${LARGURA_AMPLA} flex items-center gap-3 py-2`}>
+          <div className="flex min-w-0 flex-1 lg:hidden">
+            <FiltrosRapidos filtros={filtros} aoMudar={aplicar} aoAbrir={() => setFolhaAberta(true)} />
           </div>
-        ) : null}
-        {/* Celular: os chips ficam na folha de Filtros. */}
-        <div className="hidden lg:block">
-          <Chips filtros={filtros} pontos={pontos} aoMudar={aplicar} />
+          <div className="hidden min-w-0 flex-1 lg:flex">
+            <BarraFiltros filtros={filtros} pontos={pontos} aoMudar={aplicar} />
+          </div>
+          <div className="hidden lg:block">
+            <SeletorVista vista={vista} aoMudar={mudarVista} />
+          </div>
         </div>
       </div>
-      {/* Uma página que rola, nas duas larguras: o cartão do topo (resumo e mapa), a oferta, os assuntos e a lista.
-          Computador: a lista e, ao lado, o valor e "Onde mais compram" (presos na tela). Vista Lista: o cartão sem o mapa. */}
-      <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 pb-8 pt-4 lg:gap-7 lg:px-6 lg:pt-5">
-        <CartaoTopo
-          titulo={tituloDaBusca(filtros)}
-          total={resultado.total}
-          carregando={carregandoLista}
-          resumo={resumo}
-          atualizadoEm={atualizadoEm}
-          agora={agora}
-          parametrosBusca={parametrosBusca}
-          aoErroExportar={setErroExportar}
-          aoVerEditais={verEditais}
-          aoMostrarMapa={() => mudarVista('mapa')}
-          hrefAlerta={hrefAlertaDaBusca(filtros)}
-          exportarLimitado={Boolean(resultado.bloqueados)}
-        >
-          {/* Celular: em cima no cartão, com 46svh (pinça e um dedo mexem no mapa; fora dele, arrastar rola a página).
-              Computador: a metade direita do cartão. Tela cheia: o mapa cobre a página. */}
-          {naLista ? null : (
+      <main className={`${LARGURA_AMPLA} pb-10 pt-4 lg:pt-5`}>
+        <div className={vista === 'combinada' ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:items-start lg:gap-6' : ''}>
+          <section
+            aria-label="Lista de editais"
+            ref={inicioLista}
+            className={`flex min-w-0 scroll-mt-[72px] flex-col gap-4 ${vista === 'lista' ? 'mx-auto w-full max-w-[1120px]' : ''}`}
+          >
+            <CabecalhoResultados
+              titulo={tituloDaBusca(filtros)}
+              principal={comBusca}
+              total={resultado.total}
+              carregando={carregandoLista}
+              valor={valorTotal}
+              atualizadoEm={atualizadoEm}
+              agora={agora}
+              ordem={ordemEfetiva(ordem, comTermo)}
+              temTermo={comTermo}
+              aoMudarOrdem={mudarOrdem}
+              parametrosBusca={parametrosBusca}
+              aoErroExportar={setErroExportar}
+              exportarLimitado={Boolean(resultado.bloqueados)}
+              hrefAlerta={hrefAlertaDaBusca(filtros)}
+            />
+            {soMapa ? (
+              [erroLista, erroExportar].filter(Boolean).map((erro) => (
+                <p key={erro} role="alert" className="rounded-md bg-pin-soft px-4 py-3 text-sm text-pin-strong">
+                  {erro}
+                </p>
+              ))
+            ) : (
+              <>
+                {somaVale ? (
+                  <ResumoMercado painel={painel} aoEscolherUf={(uf) => aplicar({ ...filtros, uf, cidade: null })} aoEscolherCidade={escolherCidade} />
+                ) : null}
+                <ColunaLista
+                  resultado={resultado}
+                  agora={agora}
+                  filtros={filtros}
+                  carregandoLista={carregandoLista}
+                  erro={erroLista}
+                  erroExportar={erroExportar}
+                  aoSelecionar={selecionar}
+                  carregandoMais={carregandoMais}
+                  erroMais={erroMais}
+                  aoCarregarMais={carregarMais}
+                  aoRecomecar={() => void carregarLista(filtros, { pagina: 1 })}
+                  aoAplicar={aplicar}
+                  oferta={
+                    ofertaBuscada && buscaPronta ? (
+                      <OfertaBusca key={ofertaBuscada.chave} oferta={ofertaBuscada} segmento={segmentoDaBusca(buscaPronta.filtros.q)} total={buscaPronta.total} />
+                    ) : null
+                  }
+                  noMeio={<CartaoCurso id="curso-inicio" />}
+                />
+              </>
+            )}
+          </section>
+          {vista === 'lista' ? null : (
             <section
               aria-label="Mapa"
               className={
-                mapaCheio
-                  ? 'fixed inset-0 z-50 h-dvh overflow-hidden bg-[#f8f6f0]'
-                  : 'relative order-first h-[46svh] min-h-[280px] shrink-0 overflow-hidden bg-[#f8f6f0] lg:order-last lg:h-auto lg:min-h-[460px] lg:flex-[1_1_56%]'
+                soMapa
+                  ? 'relative mt-4 h-[calc(100svh-250px)] min-h-[380px] overflow-hidden rounded-lg border border-line bg-[#f8f6f0] lg:h-[calc(100dvh-190px)]'
+                  : 'sticky top-[68px] hidden h-[calc(100dvh-84px)] overflow-hidden rounded-lg border border-line bg-[#f8f6f0] lg:block'
               }
             >
-              <Mapa pontos={pontos} destaque={selecionado?.codigo_ibge ?? null} aoEscolherCidade={escolherCidade} raio={raioMapa} sede={sedeMapa} animarFoco={animarFoco} />
-              <button
-                type="button"
-                onClick={() => setMapaCheio((v) => !v)}
-                aria-label={mapaCheio ? 'Sair da tela cheia' : 'Abrir o mapa em tela cheia'}
-                title={mapaCheio ? 'Sair da tela cheia (Esc)' : 'Tela cheia'}
-                className="absolute left-3 top-3 z-10 flex size-11 items-center justify-center rounded-full border border-line bg-raised text-ink hover:bg-sunken lg:left-5 lg:top-5 lg:size-[52px]"
-              >
-                {mapaCheio ? <IconeRecolher className="size-5" /> : <IconeExpandir className="size-5" />}
-              </button>
-              {/* No celular a observação fica embaixo do mapa, no começo da lista. */}
-              <p className="pointer-events-none absolute bottom-10 left-3 z-10 hidden rounded-full bg-raised/90 px-3 py-1 text-xs text-ink-muted lg:block">
-                O ponto é a sede do órgão, não o local de entrega.
+              {mostrarMapa ? (
+                <Mapa pontos={pontos} destaque={selecionado?.codigo_ibge ?? null} aoEscolherCidade={escolherCidade} raio={raioMapa} sede={sedeMapa} animarFoco={animarFoco} />
+              ) : null}
+              <p className="pointer-events-none absolute bottom-2 left-2 z-10 rounded-xs bg-raised/90 px-2 py-1 text-xs text-ink-muted">
+                Cada ponto é a sede do órgão, não o local de entrega.
               </p>
               {erroMapa ? (
-                <p role="alert" className="absolute left-16 top-3 z-10 max-w-[calc(100%-8rem)] rounded-[14px] bg-pin-soft px-3 py-2 text-xs text-pin-strong lg:left-20 lg:top-5">
+                <p role="alert" className="absolute left-3 top-3 z-10 max-w-[calc(100%-5rem)] rounded-md bg-pin-soft px-3 py-2 text-xs text-pin-strong">
                   {erroMapa}
                 </p>
               ) : null}
             </section>
           )}
-        </CartaoTopo>
-        {oferta && !comTermo ? <FaixaOferta /> : null}
-        <Suspense fallback={<Atalhos totais={{}} q={filtros.q} uf={filtros.uf} aoEscolher={escolherAtalho} />}>
-          <AtalhosComTotais promessa={totaisAtalhos} q={filtros.q} uf={filtros.uf} aoEscolher={escolherAtalho} />
-        </Suspense>
-        <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-6">
-          <section aria-label="Lista de editais" id="lista-editais" ref={inicioLista} className="flex scroll-mt-3 flex-col">
-            <ColunaLista
-              resultado={resultado}
-              agora={agora}
-              vista={vista}
-              filtros={filtros}
-              carregandoLista={carregandoLista}
-              erro={erroLista}
-              erroExportar={erroExportar}
-              ordem={ordemEfetiva(ordem, comTermo)}
-              temTermo={comTermo}
-              listaRef={listaRef}
-              aoRolar={(topo) => {
-                rolagem.current = topo;
-              }}
-              aoTirarCidade={() => aplicar({ ...filtros, cidade: null })}
-              aoSelecionar={selecionar}
-              aoMudarPrazo={(seteDias) => aplicar({ ...filtros, seteDias })}
-              aoMudarOrdem={mudarOrdem}
-              carregandoMais={carregandoMais}
-              erroMais={erroMais}
-              aoCarregarMais={carregarMais}
-              aoRecomecar={() => void carregarLista(filtros, { pagina: 1 })}
-              aoAplicar={aplicar}
-              confirmacao={buscaPronta ? textoDoResultado(buscaPronta.filtros, buscaPronta.total) : null}
-              oferta={
-                ofertaBuscada && buscaPronta ? (
-                  <OfertaBusca key={ofertaBuscada.chave} oferta={ofertaBuscada} segmento={segmentoDaBusca(buscaPronta.filtros.q)} total={buscaPronta.total} />
-                ) : null
-              }
-              // Celular: no meio dos editais, para nada de venda além da oferta ficar antes da lista.
-              noMeio={
-                <CartaoCurso id="curso-inicio-celular" className="flex lg:hidden" />
-              }
-            />
-          </section>
-          {/* O curso rola com a página; o valor e "Onde mais compram" continuam presos (os três juntos passam da altura da tela). */}
-          <aside className="hidden flex-col gap-5 lg:flex lg:self-stretch">
-            <CartaoCurso id="curso-inicio" />
-            <div className="flex flex-col gap-5 lg:sticky lg:top-4">
-              <ValorEmJogo valor={valorTotal} total={painel.total} carregando={!pontosProntos} />
-              <OndeMaisCompram municipios={painel.topMunicipios} carregando={!pontosProntos} termo={filtros.q} aoEscolher={escolherCidade} />
-            </div>
-          </aside>
         </div>
       </main>
+      {/* Celular: um toque troca entre a lista e o mapa, sempre ao alcance do polegar. */}
+      <button
+        type="button"
+        onClick={() => mudarVista(soMapa ? 'combinada' : 'mapa')}
+        className="fixed bottom-[calc(var(--altura-barra)+14px)] left-1/2 z-30 inline-flex h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-surface shadow-flutua lg:hidden"
+      >
+        {soMapa ? <IconeLista className="size-4" /> : <IconeMapa className="size-4" />}
+        {soMapa ? 'Lista' : 'Mapa'}
+      </button>
       <FolhaFiltros
         aberta={folhaAberta}
         filtros={filtros}
         pontos={pontos}
         // Aplicar sem mudar nada só fecha (não refaz a busca).
         aoAplicar={(f) => {
-          if (!mesmaBusca(f, filtros)) aplicar(f, { rolar: true });
+          if (!mesmaBusca(f, filtros)) aplicar(f, { aoTopo: true });
         }}
         aoFechar={fecharFolha}
       />
-      <BarraCelular ativo={ativoBarra} aoTrocarTela={aoBarra} />
     </div>
   );
 }

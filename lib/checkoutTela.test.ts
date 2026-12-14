@@ -129,7 +129,7 @@ describe('cabeçalho do checkout e /obrigado', () => {
     expect(html).toContain('Pronto, o Pro está ativo');
     expect(html).toContain('Pro mensal');
     expect(html).toContain('R$ 37,90/mês');
-    expect(html).toContain('22.11.2026');
+    expect(html).toContain('22/11/2026');
     expect(html).toContain('maria@empresa.com.br');
     // O próximo passo é o e-mail: o código de ativação foi para o e-mail da compra.
     expect(html).toContain('Último passo: ative sua conta pelo seu e-mail');

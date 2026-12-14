@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dataHora, moeda } from '../formato';
-import { assunto, nomeProprio } from '../texto';
+import { nomeProprio } from '../texto';
+import { tituloSimples } from '../titulo';
 import { assuntoDoEmail, editalHtml, editalTexto, escapar, LOGO_EMAIL, linkEdital, linkSair, linkUmClique, moldura, montarEmail, prazoDoEmail, type EditalDoEmail, type SecaoEmail } from './email';
 
 const ED: EditalDoEmail = {
@@ -21,12 +22,12 @@ describe('e-mail dos alertas', () => {
   it('cada edital: título limpo, órgão, município/UF, valor, prazo e link do site', () => {
     const e = montarEmail({ secoes: [secao('EPI', [ED])], tokenSairTodos: 'tok-todos' });
     for (const parte of [
-      escapar(assunto(ED.objeto).titulo), escapar(nomeProprio(ED.orgao_nome)), 'Joinville/SC', escapar(moeda(1234.56)!),
+      escapar(tituloSimples(ED.objeto).titulo), escapar(nomeProprio(ED.orgao_nome)), 'Joinville/SC', escapar(moeda(1234.56)!),
       `Propostas até ${dataHora(ED.encerramento_em)}`, 'https://www.editalmap.com.br/edital/00394452000103-2026-21982',
     ]) {
       expect(e.html, parte).toContain(parte);
     }
-    expect(e.texto).toContain(assunto(ED.objeto).titulo);
+    expect(e.texto).toContain(tituloSimples(ED.objeto).titulo);
     expect(e.texto).toContain('https://www.editalmap.com.br/edital/00394452000103-2026-21982');
   });
   it('sem dado inventado: valor 0/nulo e município ausente', () => {

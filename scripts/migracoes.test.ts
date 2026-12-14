@@ -73,8 +73,8 @@ describe('migração 0006 (retenção e agenda)', () => {
     expect(sql).toContain('revoke execute on function public.aplicar_retencao() from public, anon, authenticated;');
     expect(sql).toContain('grant execute on function public.aplicar_retencao() to service_role;');
   });
-  it('o site diz que atualiza a cada 3 horas', () => {
-    expect(ler('app/sobre/page.tsx')).toContain('a cada 3 horas');
+  it('o site diz que atualiza várias vezes ao dia', () => {
+    expect(ler('app/sobre/page.tsx')).toContain('várias vezes ao dia');
   });
 });
 

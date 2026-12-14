@@ -11,7 +11,7 @@ const { PaginaBloqueada } = await import('@/components/conta/PaginaBloqueada');
 
 const tela = (p: Parameters<typeof PaginaBloqueada>[0]) => renderToStaticMarkup(createElement(PaginaBloqueada, p)).replace(/<!-- -->/g, '');
 const ler = (caminho: string) => readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8');
-const VAZIO: FiltrosTela = { q: '', uf: '', cidade: null, valorMin: null, modalidades: [], seteDias: false, orgao: null, raio: null };
+const VAZIO: FiltrosTela = { q: '', uf: '', cidade: null, valorMin: null, modalidades: [], dias: null, valorMax: null, soMeEpp: false, publicadaHa: null, orgao: null, raio: null };
 
 describe('Meu Radar para quem não assina', () => {
   const html = tela({ recurso: 'radar', logado: false });

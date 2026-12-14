@@ -3,7 +3,7 @@ import { pontosDoMapa } from '@/lib/servidor/consultas';
 import type { FiltrosBusca } from '@/lib/tipos';
 
 const SEM_FILTRO: FiltrosBusca = {
-  q: null, uf: null, ibge: null, dias: null, pagina: 1, ordem: null, valorMin: null, modalidades: null, orgao: null, raio: null,
+  q: null, uf: null, ibge: null, dias: null, pagina: 1, ordem: null, valorMin: null, valorMax: null, soMeEpp: false, publicadaHa: null, modalidades: null, orgao: null, raio: null,
 };
 
 /**

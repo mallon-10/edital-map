@@ -19,10 +19,12 @@ export function sugestoesVazio(f: FiltrosTela): Sugestao[] {
   const termo = (rotulo: string, filtros: FiltrosTela) => s.push({ rotulo, filtros, tipo: 'termo' });
   if (f.uf || f.cidade) filtro('Ampliar para Todo o Brasil', { ...f, uf: '', cidade: null, raio: null });
   if (f.cidade && f.uf) filtro(`Todo o estado (${f.uf})`, { ...f, cidade: null, raio: null });
-  if (f.valorMin) filtro('Tirar o valor mínimo', { ...f, valorMin: null });
+  if (f.valorMin || f.valorMax) filtro('Qualquer valor', { ...f, valorMin: null, valorMax: null });
+  if (f.soMeEpp) filtro('Com e sem exclusividade ME/EPP', { ...f, soMeEpp: false });
+  if (f.publicadaHa) filtro('Qualquer data de publicação', { ...f, publicadaHa: null });
   if (f.modalidades.length) filtro('Todas as modalidades', { ...f, modalidades: [] });
   if (f.orgao) filtro('Todos os órgãos', { ...f, orgao: null });
-  if (f.seteDias) filtro('Todos os prazos', { ...f, seteDias: false });
+  if (f.dias) filtro('Todos os prazos', { ...f, dias: null });
   const { positivo, negativos } = separarNegativos(f.q);
   if (negativos.length) termo('Sem os termos excluídos', { ...f, q: positivo });
   for (const t of termosParecidos(interpretarBusca(f.q).digitados)) termo(`Buscar “${t}”`, { ...f, q: t });

@@ -14,6 +14,11 @@ export type FiltrosBusca = {
   /** Ordem pedida; null = a padrão (relevância com termo, menor prazo sem termo). Não conta como outra busca. */
   ordem: Ordem | null;
   valorMin: number | null;
+  valorMax: number | null;
+  /** Só editais com todos os itens exclusivos para ME/EPP. */
+  soMeEpp: boolean;
+  /** Publicados nos últimos N dias (0026). */
+  publicadaHa: number | null;
   modalidades: number[] | null;
   /** CNPJ do órgão comprador (contratacoes.cnpj). */
   orgao: string | null;
@@ -30,8 +35,13 @@ export type FiltrosTela = {
   uf: string;
   cidade: Cidade | null;
   valorMin: number | null;
+  valorMax: number | null;
   modalidades: number[];
-  seteDias: boolean;
+  /** Encerram nos próximos N dias (7, 15 ou 30); null = todos os abertos. */
+  dias: number | null;
+  /** Publicados nos últimos N dias (3, 7 ou 30). */
+  publicadaHa: number | null;
+  soMeEpp: boolean;
   orgao: Orgao | null;
   /** Raio em km a partir da cidade; sem cidade é sempre null (`normalizarTela`). */
   raio: number | null;

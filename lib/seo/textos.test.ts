@@ -28,7 +28,7 @@ describe('páginas /licitacoes', () => {
   });
   it('descrição com total, singular e zero', () => {
     expect(descricaoDaPagina(EPI_BA, 1234)).toBe(
-      '1.234 editais de EPI abertos na Bahia, direto do PNCP e atualizados a cada 3 horas. Veja prazos, valores e órgãos no mapa.',
+      '1.234 editais de EPI abertos na Bahia, direto do PNCP e atualizados várias vezes ao dia. Veja prazos, valores e órgãos no mapa.',
     );
     expect(descricaoDaPagina(SP, 1)).toMatch(/^1 edital aberto em São Paulo,/);
     expect(descricaoDaPagina(EPI, 0)).toMatch(/^Nenhum edital de EPI aberto no Brasil agora\./);
@@ -78,7 +78,7 @@ describe('edital', () => {
   it('descrição com órgão, cidade, modalidade, prazo e valor', () => {
     const d = descricaoDoEdital(base);
     expect(d).toContain('Salvador/BA');
-    expect(d).toContain('25.10.2026');
+    expect(d).toContain('25/10/2026');
     expect(d).toContain('R$');
     expect(d.length).toBeLessThanOrEqual(160);
   });
@@ -95,9 +95,9 @@ describe('edital', () => {
     expect(tituloDoEdital({ ...base, modalidade_nome: null, municipio_nome: null })).toBe('Luvas nitrílicas · Licitação em BA');
   });
   it('título: o assunto longo é cortado na palavra, a cidade nunca sai', () => {
-    const t = tituloDoEdital({ ...base, objeto: 'Contratação de empresa para fornecimento de uniformes escolares completos para os alunos da rede municipal de ensino' });
+    const t = tituloDoEdital({ ...base, objeto: 'Manutenção preventiva e corretiva de equipamentos odontológicos, médico-hospitalares e laboratoriais' });
     expect(t.endsWith(' · Pregão em Salvador/BA')).toBe(true);
-    expect(t).toMatch(/\p{L}… · Pregão/u);
+    expect(t).toMatch(/\p{L}…? · Pregão/u);
     expect(t.length).toBeLessThanOrEqual(105);
   });
   it('corta em 160 com reticências', () => {

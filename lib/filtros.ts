@@ -3,7 +3,16 @@ import type { FiltrosBusca, FiltrosTela, Ordem } from './tipos';
 
 /** As 27 UFs em ordem alfabética, para os seletores de UF. */
 export const UFS_ORDENADAS: readonly string[] = [...UFS_BRASIL].sort();
-export const VALORES_MINIMOS = [10_000, 50_000, 100_000, 500_000, 1_000_000] as const;
+/** Faixas do filtro de valor (mínimo e máximo). */
+export const VALORES = [10_000, 50_000, 100_000, 500_000, 1_000_000, 5_000_000, 10_000_000] as const;
+/** Prazo: encerram nos próximos N dias. */
+export const PRAZOS_DIAS = [7, 15, 30] as const;
+/** Publicação: publicados nos últimos N dias. */
+export const PUBLICADOS_DIAS = [3, 7, 30] as const;
+/** Filtros vazios da tela: ponto de partida e "Limpar filtros". */
+export const FILTROS_VAZIOS: FiltrosTela = {
+  q: '', uf: '', cidade: null, valorMin: null, valorMax: null, modalidades: [], dias: null, publicadaHa: null, soMeEpp: false, orgao: null, raio: null,
+};
 export const MODALIDADES: ReadonlyArray<{ id: number; nome: string }> = [
   { id: 6, nome: 'Pregão eletrônico' },
   { id: 7, nome: 'Pregão presencial' },
@@ -54,12 +63,20 @@ export function lerFiltros(p: URLSearchParams): FiltrosBusca {
   const uf = UFS_BRASIL.includes(ufBruta) ? ufBruta : null;
   const ibgeBruto = p.get('ibge') ?? '';
   const ibge = /^\d{7}$/.test(ibgeBruto) ? ibgeBruto : null;
-  const dias = p.get('dias') === '7' ? 7 : null;
+  const daLista = (nome: string, aceitos: readonly number[]) => {
+    const v = Number(p.get(nome));
+    return aceitos.includes(v) ? v : null;
+  };
+  const dias = daLista('dias', PRAZOS_DIAS);
+  const publicadaHa = daLista('publicada', PUBLICADOS_DIAS);
+  const soMeEpp = p.get('meepp') === '1';
   const pg = Number(p.get('pagina') ?? 1);
   const pagina = Number.isInteger(pg) && pg >= 1 && pg <= MAX_PAGINA ? pg : 1;
   const ordem = lerOrdem(p.get('ordem'));
-  const v = Number(p.get('valor'));
-  const valorMin = (VALORES_MINIMOS as readonly number[]).includes(v) ? v : null;
+  const valorMin = daLista('valor', VALORES);
+  const maximo = daLista('valor_max', VALORES);
+  // Faixa invertida não traria nada: vale só o mínimo.
+  const valorMax = maximo !== null && (valorMin === null || maximo > valorMin) ? maximo : null;
   const ids = [...new Set((p.get('modalidades') ?? '').split(',').map((s) => Number(s.trim())))]
     .filter((id) => IDS_MODALIDADE.includes(id))
     .sort((a, b) => a - b);
@@ -68,11 +85,11 @@ export function lerFiltros(p: URLSearchParams): FiltrosBusca {
   // O raio só vale com município: é contado a partir da sede dele.
   const r = Number(p.get('raio'));
   const raio = ibge && (RAIOS_KM as readonly number[]).includes(r) ? r : null;
-  return { q, uf, ibge, dias, pagina, ordem, valorMin, modalidades: ids.length ? ids : null, orgao, raio };
+  return { q, uf, ibge, dias, pagina, ordem, valorMin, valorMax, soMeEpp, publicadaHa, modalidades: ids.length ? ids : null, orgao, raio };
 }
 
 export function chaveFiltros(f: FiltrosBusca): string {
-  return JSON.stringify([f.q?.toLowerCase() ?? null, f.uf, f.ibge, f.dias, f.pagina, f.ordem, f.valorMin, f.modalidades, f.orgao, f.raio]);
+  return JSON.stringify([f.q?.toLowerCase() ?? null, f.uf, f.ibge, f.dias, f.pagina, f.ordem, f.valorMin, f.modalidades, f.orgao, f.raio, f.valorMax, f.soMeEpp, f.publicadaHa]);
 }
 
 /**
@@ -88,8 +105,11 @@ export function paraParametros(
   if (f.q.trim()) p.set('q', f.q.trim());
   // Com raio a UF não vai: o raio atravessa a divisa de estado.
   if (f.uf && !ufIgnoradaPeloRaio(f)) p.set('uf', f.uf);
-  if (f.seteDias) p.set('dias', '7');
+  if (f.dias) p.set('dias', String(f.dias));
+  if (f.publicadaHa) p.set('publicada', String(f.publicadaHa));
   if (f.valorMin) p.set('valor', String(f.valorMin));
+  if (f.valorMax) p.set('valor_max', String(f.valorMax));
+  if (f.soMeEpp) p.set('meepp', '1');
   if (f.modalidades.length) p.set('modalidades', [...f.modalidades].sort((a, b) => a - b).join(','));
   if (f.orgao) p.set('orgao', f.orgao.cnpj);
   const raio = f.cidade && f.raio ? f.raio : null;
@@ -115,18 +135,9 @@ export function normalizarTela(f: FiltrosTela): FiltrosTela {
   return f.uf && f.uf !== f.cidade.uf ? { ...f, uf: f.cidade.uf } : f;
 }
 
-/**
- * Busca enviada pelo campo da página inicial (termo + UF da barra do computador).
- * Computador: a barra escolhe o lugar, então o município sai. Celular (`manterCidade`): o campo não mostra o lugar
- * (fica na folha de Filtros), então município e raio continuam enquanto a UF for a mesma.
- */
-export function buscaDoCampo(f: FiltrosTela, q: string, uf: string, { manterCidade }: { manterCidade: boolean }): FiltrosTela {
-  return normalizarTela({ ...f, q, uf, cidade: manterCidade && uf === f.uf ? f.cidade : null });
-}
-
-/** "Limpar filtros" da folha do celular: tira UF, município, raio, valor, modalidades, órgão e prazo; o termo fica. */
+/** "Limpar filtros": tira todos os filtros; o termo fica. */
 export function limparFiltros(f: FiltrosTela): FiltrosTela {
-  return { q: f.q, uf: '', cidade: null, valorMin: null, modalidades: [], seteDias: false, orgao: null, raio: null };
+  return { ...FILTROS_VAZIOS, q: f.q };
 }
 
 /** Recursos Pro de filtro que o evento usou_recurso registra. */
@@ -146,7 +157,7 @@ export function lerTermoOrgao(q: string | null): string | null {
   return (t.match(/\p{L}/gu) ?? []).length >= 3 ? t : null;
 }
 
-/** Quantos filtros estão valendo (botão "Filtros (n)" do celular): UF, município, raio, valor, modalidade, órgão e prazo. O termo não conta. */
+/** Quantos filtros estão valendo (botão "Filtros (n)" do celular). A faixa de valor conta como um; o termo não conta. */
 export function filtrosAtivos(f: FiltrosTela): number {
-  return [f.uf, f.cidade, f.cidade && f.raio, f.valorMin, f.modalidades.length > 0, f.orgao, f.seteDias].filter(Boolean).length;
+  return [f.uf, f.cidade, f.cidade && f.raio, f.valorMin || f.valorMax, f.modalidades.length > 0, f.orgao, f.dias, f.publicadaHa, f.soMeEpp].filter(Boolean).length;
 }

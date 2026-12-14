@@ -1,7 +1,8 @@
 import { dataHora, diasAte, moeda } from '../formato';
 import { url } from '../seo/site';
 import { rotuloSituacao } from '../situacao';
-import { assunto as assuntoDoObjeto, nomeProprio } from '../texto';
+import { nomeProprio } from '../texto';
+import { tituloSimples } from '../titulo';
 
 /**
  * E-mail dos alertas (Fase 4, §3): um por conta, uma seção por alerta, até 20 editais por alerta. Só o que veio do PNCP,
@@ -103,7 +104,7 @@ export type LinhaEdital = { titulo: string; orgao: string; local: string; valor:
 
 export function linhaDoEdital(e: EditalDoEmail): LinhaEdital {
   return {
-    titulo: assuntoDoObjeto(e.objeto).titulo,
+    titulo: tituloSimples(e.objeto).titulo,
     orgao: nomeProprio(e.orgao_nome),
     local: `${e.municipio_nome ?? 'Município não informado'}/${e.uf}`,
     valor: moeda(e.valor_estimado) ?? 'Valor não informado',

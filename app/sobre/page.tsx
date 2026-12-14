@@ -28,7 +28,7 @@ export default async function PaginaSobre({ searchParams }: Props) {
           <h2 className="text-lg font-bold">De onde vêm os dados</h2>
           <p>
             Do PNCP, o Portal Nacional de Contratações Públicas, onde os órgãos publicam as contratações da Lei 14.133. O Edital Map copia esses
-            dados a cada 3 horas: editais abertos de todo o Brasil nas modalidades Pregão, Concorrência, Dispensa e Credenciamento. Licitações
+            dados várias vezes ao dia: editais abertos de todo o Brasil nas modalidades Pregão, Concorrência, Dispensa e Credenciamento. Licitações
             publicadas só em outros portais, ou em outras modalidades (como leilão e concurso), não aparecem aqui. Revogadas e anuladas saem da
             lista; suspensas aparecem com a etiqueta &quot;Suspensa&quot;.
           </p>

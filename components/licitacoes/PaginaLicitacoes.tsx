@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Cabecalho } from '@/components/Cabecalho';
 import { FaixaCobertura } from '@/components/FaixaCobertura';
-import { CardLista } from '@/components/inicio/CardLista';
+import { CardEdital } from '@/components/edital/CardEdital';
 import { NOMES_UF } from '@/lib/estados';
 import { UFS_BRASIL } from '@/lib/eventos';
 import { ASSUNTOS } from '@/lib/seo/assuntos';
@@ -128,7 +128,7 @@ export function PaginaLicitacoes({ pagina, total, editais, porUf, cidades, orgao
         </header>
         {editais.length > 0 ? (
           <section aria-label="Editais abertos" className="flex flex-col gap-3">
-            {editais.map((e) => <CardLista key={e.id} edital={e} agora={agora} />)}
+            {editais.map((e) => <CardEdital key={e.id} edital={e} agora={agora} />)}
           </section>
         ) : null}
         {pagina.cidade ? <Secao id="orgaos-cidade" titulo={`Órgãos que mais compram em ${pagina.cidade.nome}`} links={orgaosDaCidade} /> : null}

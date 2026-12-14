@@ -1,7 +1,8 @@
 import { linkOficial } from './formato';
 import { modalidadeCurta } from './participacao';
-import { assunto, nomeProprio, textoLimpo } from './texto';
+import { nomeProprio, textoLimpo } from './texto';
 import type { EditalExportado } from './tipos';
+import { tituloSimples } from './titulo';
 
 /** Teto de linhas da planilha (a mesma busca da lista, desde o começo). */
 export const MAX_EXPORTACAO = 2000;
@@ -53,7 +54,7 @@ function linha(e: EditalExportado): string[] {
   // slug = cnpj-ano-sequencial (o CNPJ não tem hífen).
   const [cnpj, ano, sequencial] = e.slug.split('-');
   return [
-    assunto(e.objeto).titulo,
+    tituloSimples(e.objeto).titulo,
     textoLimpo(e.objeto),
     nomeProprio(e.orgao_nome),
     e.municipio_nome ?? '',

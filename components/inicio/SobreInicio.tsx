@@ -14,14 +14,13 @@ export function SobreInicio({ cidades }: { cidades: readonly CidadePagina[] }) {
     { id: 'por-cidade', titulo: 'Cidades com mais licitações', links: l.cidades },
   ].filter((g) => g.links.length > 0);
   return (
-    <section aria-labelledby="sobre-inicio" className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 border-t border-line px-4 py-8 md:px-6">
+    <section aria-labelledby="sobre-inicio" className="mx-auto flex w-full max-w-[1560px] flex-col gap-6 border-t border-line px-4 py-8 lg:px-6">
       <div className="flex max-w-[78ch] flex-col gap-3">
-        <h2 id="sobre-inicio" className="text-xl font-bold text-ink">Edital Map: licitações abertas no Brasil, no mapa</h2>
+        <h2 id="sobre-inicio" className="text-xl font-semibold text-ink">O radar de oportunidades da sua empresa no mercado público</h2>
         <p className="text-[15px] text-ink-muted">
-          O Edital Map (editalmap.com.br) reúne num mapa os editais abertos de todo o Brasil publicados no PNCP, o Portal
-          Nacional de Contratações Públicas: pregão eletrônico, concorrência, dispensa e credenciamento, atualizados a cada
-          3 horas. Digite o que sua empresa vende ou o CNPJ e veja as licitações de hoje, com prazo, valor estimado e órgão
-          comprador, e receba os editais novos por e-mail com os Alertas.
+          O Edital Map (editalmap.com.br) reúne as licitações abertas de todo o Brasil publicadas no PNCP, o Portal Nacional de
+          Contratações Públicas: pregão, concorrência, dispensa e credenciamento. Digite o que sua empresa vende ou o CNPJ, compare
+          valor, prazo e órgão comprador na lista ou no mapa, e receba os editais novos por e-mail com os Alertas.
         </p>
         <p className="text-[15px] text-ink-muted">
           Para participar, leia o edital oficial e envie a proposta pelo sistema indicado nele.{' '}
@@ -30,14 +29,14 @@ export function SobreInicio({ cidades }: { cidades: readonly CidadePagina[] }) {
       </div>
       {grupos.map((g) => (
         <nav key={g.id} aria-labelledby={g.id} className="flex flex-col gap-3">
-          <h3 id={g.id} className="text-base font-bold text-ink">{g.titulo}</h3>
-          <ul className="flex flex-wrap gap-2">
+          <h3 id={g.id} className="text-[15px] font-semibold text-ink">{g.titulo}</h3>
+          <ul className="flex flex-wrap gap-x-5 gap-y-0.5">
             {g.links.map((x) => (
               <li key={x.caminho}>
                 <Link
                   href={x.caminho}
                   prefetch={false}
-                  className="inline-flex rounded-sm border border-line bg-raised px-3 py-1.5 text-[13px] text-ink hover:bg-sunken"
+                  className="inline-flex min-h-9 items-center text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
                 >
                   {x.nome}
                 </Link>

@@ -24,8 +24,8 @@ describe('página Meu Radar', () => {
     expect(pagina).toContain('<PaginacaoRadar');
     expect(pagina).not.toContain('CartaoPreviaRadar');
   });
-  it('lista com os cards da Fase 2 e a visita registrada ao sair', () => {
-    expect(pagina).toContain('<CardLista');
+  it('lista com os cards do site e a visita registrada ao sair', () => {
+    expect(pagina).toContain('<CardEdital');
     expect(pagina).toContain('<RegistrarVisitaRadar />');
     const visita = ler('components/radar/RegistrarVisitaRadar.tsx');
     // JSON do próprio site (a rota passa por recusaForaDoSite); keepalive sobrevive à saída da página.

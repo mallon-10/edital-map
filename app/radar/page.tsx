@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { after, connection } from 'next/server';
 import { Cabecalho } from '@/components/Cabecalho';
 import { PaginaBloqueada } from '@/components/conta/PaginaBloqueada';
-import { CardLista } from '@/components/inicio/CardLista';
+import { CardEdital } from '@/components/edital/CardEdital';
 import { CartoesRadar } from '@/components/radar/CartoesRadar';
 import { OrdemRadar, PaginacaoRadar } from '@/components/radar/NavegacaoRadar';
 import { RegistrarVisitaRadar } from '@/components/radar/RegistrarVisitaRadar';
@@ -87,7 +87,7 @@ export default async function MeuRadar({ searchParams }: Props) {
           <div>
             <h1 className="text-[28px] font-bold leading-tight tracking-[-0.015em]">Meu Radar</h1>
             <p className="text-sm text-ink-muted">
-              Editais abertos que combinam com o que sua empresa vende (relevância média ou alta), atualizados a cada 3 horas.
+              Editais abertos que combinam com o que sua empresa vende (relevância média ou alta), atualizados várias vezes ao dia.
             </p>
           </div>
           <Link href="/radar/editar" prefetch={false} className="inline-flex h-11 items-center rounded-sm border border-line-strong bg-raised px-4 text-sm font-semibold hover:bg-sunken">
@@ -104,7 +104,7 @@ export default async function MeuRadar({ searchParams }: Props) {
         {lista.total === 0 ? (
           <section className="flex flex-col gap-2 rounded-md border border-line bg-raised p-5">
             <h2 className="text-[17px] font-bold">Nenhum edital aberto para o seu radar agora.</h2>
-            <p className="text-[15px] text-ink-muted">Novos editais entram a cada 3 horas. Você também pode ampliar o radar com mais produtos ou outra área.</p>
+            <p className="text-[15px] text-ink-muted">Novos editais entram várias vezes ao dia. Você também pode ampliar o radar com mais produtos ou outra área.</p>
             <Link href="/radar/editar" prefetch={false} className="inline-flex h-11 w-fit items-center text-sm font-semibold text-pin-strong underline-offset-2 hover:underline">
               Editar meu radar
             </Link>
@@ -116,7 +116,7 @@ export default async function MeuRadar({ searchParams }: Props) {
               <OrdemRadar ordem={ordem} />
             </div>
             {lista.editais.map((e) => (
-              <CardLista key={e.id} edital={e} agora={agora} acoes="radar" />
+              <CardEdital key={e.id} edital={e} agora={agora} acoes="radar" />
             ))}
             <PaginacaoRadar ordem={ordem} pagina={nav.pagina} total={lista.total} />
           </section>

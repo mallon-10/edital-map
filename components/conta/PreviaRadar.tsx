@@ -5,7 +5,7 @@ import { lerUltimaBusca } from '@/lib/cliente/volta';
 import { EXEMPLOS_RADAR, STATUS_RADAR } from '@/lib/bloqueioPro';
 import { moeda, prazo } from '@/lib/formato';
 import { segmentoDaBusca } from '@/lib/rastreio';
-import { assunto } from '@/lib/texto';
+import { tituloSimples } from '@/lib/titulo';
 import type { ResultadoBusca } from '@/lib/tipos';
 
 type Item = { id: string; titulo: string; local: string; prazo: string; valor: string };
@@ -43,7 +43,7 @@ export function PreviaRadar() {
         const agora = new Date();
         const itens = r.editais.slice(0, QUANTOS).map((e) => ({
           id: e.id,
-          titulo: assunto(e.objeto).titulo,
+          titulo: tituloSimples(e.objeto).titulo,
           local: `${e.municipio_nome ?? '—'}/${e.uf}`,
           prazo: textoDoPrazo(prazo(e.encerramento_em, agora).texto),
           valor: moeda(e.valor_estimado) ?? 'Valor não informado',

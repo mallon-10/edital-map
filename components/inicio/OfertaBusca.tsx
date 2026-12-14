@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { ChamadaPro } from '@/components/ChamadaPro';
 import { rastrear } from '@/lib/cliente/rastrear';
 import { CHAVE_OFERTA_BUSCA, lerSessaoOferta, marcarOfertaVista, ofertaPodeAparecer, type OfertaDaBusca, type SessaoOferta } from '@/lib/ofertaBusca';
-import { IconeCheck, IconeFechar } from './Icones';
+import { BOTAO_ESCURO_PEQUENO } from '@/components/ui/estilos';
+import { IconeFechar, IconeSino } from './Icones';
 
 function lerSessao(): SessaoOferta {
   try {
@@ -24,57 +25,30 @@ function gravarSessao(s: SessaoOferta) {
 
 type Props = { oferta: OfertaDaBusca; segmento: string | null; total: number };
 
-/** O que o Pro faz, sem promessa: são fatos do envio dos alertas. */
-const BENEFICIOS = ['Todo dia às 7h', 'Só editais novos', 'Cancele quando quiser'];
-
-/** O cartão em si, sem a regra da sessão: fundo azul-escuro, para não se confundir com os cartões dos editais. */
+/** O convite em si, sem a regra da sessão: uma linha discreta entre a contagem e os editais. */
 export function CartaoOfertaBusca({ oferta, segmento, total, aoFechar }: Props & { aoFechar: () => void }) {
-  const [valor, periodo] = oferta.preco.split('/');
   return (
-    <aside aria-label="Receber novos editais" className="relative flex flex-col gap-5 rounded-[22px] bg-ink p-6 text-surface motion-safe:animate-entrar lg:p-7 xl:flex-row xl:items-center xl:gap-10">
-      <button
-        type="button"
-        onClick={aoFechar}
-        aria-label="Fechar a oferta"
-        className="absolute right-1.5 top-1.5 flex size-11 items-center justify-center rounded-full text-[#c7d6d3] hover:bg-white/10 hover:text-surface"
-      >
-        <IconeFechar className="size-5" />
+    <aside aria-label="Receber novos editais" className="relative flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-line bg-raised py-3 pl-4 pr-12 motion-safe:animate-entrar">
+      <span aria-hidden="true" className="hidden size-9 shrink-0 items-center justify-center rounded-sm bg-rio-soft text-rio sm:flex">
+        <IconeSino className="size-[18px]" />
+      </span>
+      <div className="min-w-0 flex-1 basis-64">
+        <p className="text-pretty text-[15px] font-semibold leading-snug">{oferta.titulo}</p>
+        <p className="mt-0.5 text-pretty text-[13px] leading-snug text-ink-muted">{oferta.texto}</p>
+      </div>
+      <ChamadaPro href={oferta.href} origem="oferta_busca" segmento={segmento} resultados={total} className={BOTAO_ESCURO_PEQUENO}>
+        Criar alerta
+        <span className="font-normal opacity-80">Pro, {oferta.preco}</span>
+      </ChamadaPro>
+      <button type="button" onClick={aoFechar} aria-label="Fechar a oferta" className="absolute right-0.5 top-0.5 flex size-11 items-center justify-center rounded-sm text-ink-muted hover:bg-sunken hover:text-ink">
+        <IconeFechar className="size-4" />
       </button>
-      <div className="min-w-0 flex-1 pr-8 xl:pr-0">
-        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#a9c9c4]">Alertas por e-mail · Pro</p>
-        <p className="mt-2.5 text-pretty text-[20px] font-bold leading-tight tracking-[-0.01em] lg:text-[23px]">{oferta.titulo}</p>
-        <p className="mt-2 text-pretty text-[15px] leading-snug text-[#c7d6d3]">{oferta.texto}</p>
-        <ul className="mt-4 flex list-none flex-wrap gap-x-5 gap-y-1.5 p-0 text-[14px] font-semibold">
-          {BENEFICIOS.map((b) => (
-            <li key={b} className="flex items-center gap-1.5">
-              <IconeCheck className="size-4 text-[#7fd1b0]" />
-              {b}
-            </li>
-          ))}
-        </ul>
-      </div>
-      {/* Celular: em coluna. Telas médias: o preço à esquerda e o botão à direita. Computador largo: ao lado do texto. */}
-      <div className="flex shrink-0 flex-col gap-3.5 border-t border-white/15 pt-5 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:gap-x-8 xl:flex xl:w-[290px] xl:gap-4 xl:border-t-0 xl:pt-0">
-        <p className="flex items-baseline gap-1 xl:justify-center">
-          <span className="text-[30px] font-bold leading-none tracking-[-0.02em]">{valor}</span>
-          <span className="text-[16px] font-semibold text-[#c7d6d3]">/{periodo}</span>
-        </p>
-        <ChamadaPro
-          href={oferta.href}
-          origem="oferta_busca"
-          segmento={segmento}
-          resultados={total}
-          className="inline-flex min-h-[52px] items-center justify-center rounded-full bg-pin px-3 py-2.5 text-center text-[15px] font-semibold leading-snug text-on-pin transition-transform duration-150 hover:-translate-y-px motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:whitespace-nowrap sm:px-6 xl:px-3"
-        >
-          Receber novos editais deste segmento
-        </ChamadaPro>
-      </div>
     </aside>
   );
 }
 
 /**
- * Oferta do Pro depois da busca: um cartão no fluxo da página, nunca um pop-up, logo acima dos editais. A página monta um
+ * Oferta do Pro depois da busca: no fluxo da página, nunca um pop-up, logo acima dos editais. A página monta uma
  * por busca (key); fechar no X vale para a sessão inteira.
  */
 export function OfertaBusca(p: Props) {

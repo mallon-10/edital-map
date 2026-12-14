@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { data, hora, moeda } from './formato';
 import { comPreposicao, minusculaInicial, NAO_INFORMADO, resumoOportunidade } from './resumoEdital';
-import { assunto } from './texto';
+import { tituloSimples } from './titulo';
 import type { Edital } from './tipos';
 
 const E: Edital = {
@@ -16,7 +16,7 @@ const E: Edital = {
 describe('resumoOportunidade (só com os campos que existem)', () => {
   it('com todos os dados: as quatro frases da spec', () => {
     expect(resumoOportunidade(E)).toEqual([
-      `Este edital trata de ${minusculaInicial(assunto(E.objeto).titulo)}, do Municipio de Joinville (Joinville/SC).`,
+      `Este edital trata de ${minusculaInicial(tituloSimples(E.objeto).titulo)}, do Municipio de Joinville (Joinville/SC).`,
       'Modalidade: Pregão eletrônico.',
       `Valor estimado: ${moeda(12500)}.`,
       `As propostas podem ser enviadas até ${data(E.encerramento_em!)}, às ${hora(E.encerramento_em!)}.`,

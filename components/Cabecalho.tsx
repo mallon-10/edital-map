@@ -5,22 +5,33 @@ import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { planoConhecido, publicarPlano, usePlano } from '@/lib/cliente/plano';
 import { mostrarOferta, type PlanoDaPagina } from '@/lib/planos';
+import { BOTAO_NEUTRO_PEQUENO, BOTAO_PRINCIPAL_PEQUENO, LARGURA_AMPLA } from './ui/estilos';
 import { Logo } from './Logo';
 import { FaixaOferta } from './FaixaOferta';
 import { MenuConta } from './conta/MenuConta';
 
-const ABA = 'rounded-full px-4 py-2 text-sm font-semibold';
+const ABA = 'relative flex h-full items-center px-3 text-sm font-medium transition-colors';
 
 type Props = {
   /** Plano do visitante calculado no servidor (inicial, edital, licitações, planos, radar). Sem ele, pergunta a /api/plano uma vez. */
   plano?: PlanoDaPagina | null;
-  /** A página mostra a oferta do Pro em outro lugar (a inicial: embaixo do cartão do topo). */
+  /** A página convida ao Pro em outro lugar (a inicial, junto da pesquisa; o edital, no cartão de monitorar). */
   semOferta?: boolean;
 };
 
+/** Abas do computador. Guias acende também no glossário (a mesma área de conteúdo); Oportunidades, na página do edital. */
+const ABAS: ReadonlyArray<{ href: string; nome: string; tambem?: string }> = [
+  { href: '/', nome: 'Oportunidades', tambem: '/edital' },
+  { href: '/radar', nome: 'Meu Radar' },
+  { href: '/oportunidades', nome: 'Salvas' },
+  { href: '/alertas', nome: 'Alertas' },
+  { href: '/planos', nome: 'Planos' },
+  { href: '/guias', nome: 'Guias', tambem: '/glossario' },
+];
+
 /**
- * Computador: logo, abas (Mapa, Meu Radar, Alertas, Planos, Guias), Sobre, conta e "Assinar Pro". Celular: logo, conta e "Assinar" (Mapa, Lista,
- * Alertas e Planos ficam na barra de baixo). Logo abaixo, o cartão da oferta (alertas por e-mail) para quem não é Pro nem o dono.
+ * Computador: logo, abas, conta e "Assinar Pro". Celular: logo, conta e "Assinar" (a navegação fica na barra de baixo). Embaixo,
+ * a faixa da oferta (alertas por e-mail) para quem não é Pro nem o dono, menos onde a página já faz o convite.
  */
 export function Cabecalho({ plano, semOferta = false }: Props) {
   const caminho = usePathname() ?? '/';
@@ -45,65 +56,47 @@ export function Cabecalho({ plano, semOferta = false }: Props) {
   // Plano pago (não o dono): "Minha assinatura" no lugar de "Assinar Pro". O do servidor vale primeiro.
   const p = plano ?? daLoja;
   const pago = Boolean(p && !p.dono && (p.plano === 'basic' || p.plano === 'pro'));
-  const ativa = (href: string) => (href === '/' ? caminho === '/' : caminho === href || caminho.startsWith(href + '/'));
-  const estilo = (href: string) => `${ABA} ${ativa(href) ? 'bg-raised text-ink shadow-[0_0_0_1px_#ddd6c6]' : 'text-ink hover:bg-raised'}`;
+  const em = (href: string) => caminho === href || (href !== '/' && caminho.startsWith(href + '/'));
   return (
     <>
-      <header className="flex shrink-0 items-center gap-2 bg-surface px-4 py-3 lg:gap-8 lg:px-6 lg:py-4">
-        <Link href="/" aria-label="Edital Map, página inicial" className="shrink-0">
-          <Logo />
-        </Link>
-        <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
-          <Link href="/" aria-current={ativa('/') ? 'page' : undefined} className={estilo('/')}>
-            Mapa
+      <header className="border-b border-line bg-surface">
+        <div className={`${LARGURA_AMPLA} flex h-14 items-center gap-2 lg:h-16 lg:gap-6`}>
+          <Link href="/" prefetch={false} aria-label="Edital Map, página inicial" className="shrink-0">
+            <Logo />
           </Link>
-          <Link href="/radar" prefetch={false} aria-current={ativa('/radar') ? 'page' : undefined} className={estilo('/radar')}>
-            Meu Radar
-          </Link>
-          <Link href="/alertas" aria-current={ativa('/alertas') ? 'page' : undefined} className={estilo('/alertas')}>
-            Alertas
-          </Link>
-          <Link href="/planos" aria-current={ativa('/planos') ? 'page' : undefined} className={estilo('/planos')}>
-            Planos
-          </Link>
-          {/* Guias acende também no glossário (a mesma área de conteúdo). */}
-          <Link
-            href="/guias"
-            prefetch={false}
-            aria-current={ativa('/guias') || ativa('/glossario') ? 'page' : undefined}
-            className={`${ABA} ${ativa('/guias') || ativa('/glossario') ? 'bg-raised text-ink shadow-[0_0_0_1px_#ddd6c6]' : 'text-ink hover:bg-raised'}`}
-          >
-            Guias
-          </Link>
-        </nav>
-        <div className="ml-auto flex min-w-0 items-center gap-2 lg:gap-3">
-          <Link href="/sobre" className="hidden text-sm font-semibold text-ink-muted hover:text-ink lg:inline">
-            Sobre
-          </Link>
-          <MenuConta />
-          {pago ? (
-            <Link
-              href="/assinatura"
-              className="inline-flex h-10 shrink-0 items-center rounded-full border border-line-strong bg-raised px-3.5 text-[13px] font-semibold text-ink hover:bg-sunken lg:h-11 lg:px-5 lg:text-sm"
-            >
-              <span className="lg:hidden">Assinatura</span>
-              <span className="hidden lg:inline">Minha assinatura</span>
-            </Link>
-          ) : (
-            <Link
-              href="/planos"
-              className="inline-flex h-10 shrink-0 items-center rounded-full bg-pin px-3.5 text-[13px] font-semibold text-on-pin lg:h-11 lg:px-5 lg:text-sm"
-            >
-              <span className="lg:hidden">Assinar</span>
-              <span className="hidden lg:inline">Assinar Pro</span>
-            </Link>
-          )}
+          <nav aria-label="Principal" className="hidden h-full items-center lg:flex">
+            {ABAS.map((a) => {
+              const ativa = em(a.href) || Boolean(a.tambem && em(a.tambem));
+              return (
+                <Link
+                  key={a.href}
+                  href={a.href}
+                  prefetch={false}
+                  aria-current={ativa ? 'page' : undefined}
+                  className={`${ABA} ${ativa ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-pin' : 'text-ink-muted hover:text-ink'}`}
+                >
+                  {a.nome}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="ml-auto flex min-w-0 items-center gap-2">
+            <MenuConta />
+            {pago ? (
+              <Link href="/assinatura" prefetch={false} className={`${BOTAO_NEUTRO_PEQUENO} max-lg:hidden`}>
+                Minha assinatura
+              </Link>
+            ) : (
+              <Link href="/planos" prefetch={false} className={BOTAO_PRINCIPAL_PEQUENO}>
+                <span className="lg:hidden">Assinar</span>
+                <span className="hidden lg:inline">Assinar Pro</span>
+              </Link>
+            )}
+          </div>
         </div>
       </header>
       {!semOferta && mostrarOferta(p, caminho) ? (
-        <div className="px-4 pb-1 lg:px-6">
-          <FaixaOferta className="mx-auto max-w-[1200px]" />
-        </div>
+        <FaixaOferta />
       ) : null}
     </>
   );

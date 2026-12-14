@@ -12,7 +12,7 @@ import './globals.css';
 const sans = Instrument_Sans({ subsets: ['latin'], variable: '--fonte-sans', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--fonte-mono', display: 'swap' });
 
-const DESCRICAO = 'Licitações abertas no mapa: encontre editais do que sua empresa vende, direto do PNCP e atualizados a cada 3 horas.';
+const DESCRICAO = 'O radar de oportunidades da sua empresa no mercado público: licitações abertas em todo o Brasil, direto do PNCP.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

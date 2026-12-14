@@ -23,8 +23,8 @@ export function ofertaDaBusca(f: FiltrosTela, total: number): OfertaDaBusca | nu
   const abertos = total === 1 ? 'É 1 aberto' : `São ${numero(total)} abertos`;
   return {
     chave: [chave(termo), f.uf, f.cidade?.ibge ?? '', f.raio ?? ''].join('|'),
-    titulo: `Não perca os próximos editais de ${cortar(termo)}${lugar ? ` ${lugar}` : ''}.`,
-    texto: `${abertos} agora, e novas oportunidades podem aparecer todos os dias. Receba por e-mail, sem precisar pesquisar.`,
+    titulo: 'Receba automaticamente novas oportunidades para esta pesquisa.',
+    texto: `${abertos} agora para ${cortar(termo)}${lugar ? ` ${lugar}` : ''}. Os próximos chegam no seu e-mail, todo dia às 7h.`,
     preco: PRECO_PRO_MENSAL,
     href: hrefAlertaDaBusca(f),
   };

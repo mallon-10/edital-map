@@ -65,7 +65,7 @@ describe('mensagemTriagem', () => {
         '',
         'Aquisição de equipamentos de informática',
         'Prefeitura Municipal de Joinville · Joinville/SC',
-        'Propostas até 12.11.2026 · 10h',
+        'Propostas até 12/11/2026, 10h',
         'https://www.editalmap.com.br/edital/00394452000103-2026-21982',
       ].join('\n'),
     );

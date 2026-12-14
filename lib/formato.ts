@@ -58,7 +58,7 @@ export function quantidade(n: number | string | null): string {
 
 export function data(iso: string): string {
   const p = partes(new Date(iso));
-  return `${p.dia}.${p.mes}.${p.ano}`;
+  return `${p.dia}/${p.mes}/${p.ano}`;
 }
 
 export function hora(iso: string): string {
@@ -67,13 +67,13 @@ export function hora(iso: string): string {
 }
 
 export function dataHora(iso: string): string {
-  return `${data(iso)} · ${hora(iso)}`;
+  return `${data(iso)}, ${hora(iso)}`;
 }
 
-/** "25.09" (dia e mês de Brasília). */
+/** "25/09" (dia e mês de Brasília). */
 export function diaMes(iso: string): string {
   const p = partes(new Date(iso));
-  return `${p.dia}.${p.mes}`;
+  return `${p.dia}/${p.mes}`;
 }
 
 /** Diferença em dias de calendário de Brasília (hoje = 0). */
@@ -83,17 +83,23 @@ export function diasAte(iso: string, agora: Date): number {
   return Math.round((Date.UTC(+b.ano, +b.mes - 1, +b.dia) - Date.UTC(+a.ano, +a.mes - 1, +a.dia)) / 86_400_000);
 }
 
+/** Prazo de enchimento do PNCP (2099, 9999): o edital fica aberto sem data para acabar. */
+export function semDataFinal(iso: string): boolean {
+  return new Date(iso).getUTCFullYear() >= 2090;
+}
+
 export type Tom = 'urgente' | 'proximo' | 'longe' | 'encerrado';
 export type Prazo = { situacao: 'Aberto' | 'Prazo próximo' | 'Encerrado' | 'Sem prazo'; tom: Tom; texto: string };
 
 export function prazo(iso: string | null, agora: Date): Prazo {
   if (!iso) return { situacao: 'Sem prazo', tom: 'encerrado', texto: 'Prazo não informado' };
   if (Date.parse(iso) <= agora.getTime()) return { situacao: 'Encerrado', tom: 'encerrado', texto: `Encerrado em ${data(iso)}` };
+  if (semDataFinal(iso)) return { situacao: 'Aberto', tom: 'longe', texto: 'Sem data final' };
   const d = diasAte(iso, agora);
   if (d <= 0) return { situacao: 'Prazo próximo', tom: 'urgente', texto: `Encerra hoje às ${hora(iso)}` };
   if (d === 1) return { situacao: 'Prazo próximo', tom: 'urgente', texto: `Encerra amanhã às ${hora(iso)}` };
-  if (d <= 7) return { situacao: 'Prazo próximo', tom: 'proximo', texto: `Encerra em ${d} dias` };
-  return { situacao: 'Aberto', tom: 'longe', texto: d > 365 ? 'mais de 1 ano' : `${d} dias` };
+  if (d <= 7) return { situacao: 'Prazo próximo', tom: 'proximo', texto: `Restam ${d} dias` };
+  return { situacao: 'Aberto', tom: 'longe', texto: d > 365 ? 'Mais de 1 ano' : `Restam ${d} dias` };
 }
 
 export type TomEtiqueta = 'urgente' | 'proximo' | 'novo' | 'aberto';
@@ -104,7 +110,7 @@ export function etiqueta(e: { encerramento_em: string; publicada_em: string | nu
   const d = diasAte(e.encerramento_em, agora);
   if (d <= 0) return { texto: 'Encerra hoje', tom: 'urgente' };
   if (d === 1) return { texto: 'Encerra amanhã', tom: 'urgente' };
-  if (d <= 7) return { texto: `Encerra em ${d} dias`, tom: 'proximo' };
+  if (d <= 7) return { texto: `Restam ${d} dias`, tom: 'proximo' };
   if (e.publicada_em && diasAte(e.publicada_em, agora) >= -2) return { texto: 'Novo', tom: 'novo' };
   return { texto: 'Aberto', tom: 'aberto' };
 }

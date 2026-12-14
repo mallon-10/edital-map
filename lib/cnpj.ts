@@ -105,3 +105,17 @@ export function buscaDoCnpj(assuntos: readonly Assunto[], uf: string | null): st
   const t = p.toString();
   return t ? `/?${t}` : '/';
 }
+
+/** Tamanho da busca aceito pela API (lerFiltros). */
+const MAX_BUSCA = 100;
+
+/** Produtos da empresa → texto da busca ("uniforme, EPI"), sem passar do tamanho aceito nem cortar um termo ao meio. `fora`: os que não couberam. */
+export function buscaDosProdutos(termos: readonly string[]): { q: string; fora: string[] } {
+  const dentro: string[] = [];
+  const fora: string[] = [];
+  for (const t of termos) {
+    if ([...dentro, t].join(', ').length <= MAX_BUSCA) dentro.push(t);
+    else fora.push(t);
+  }
+  return { q: dentro.join(', '), fora };
+}

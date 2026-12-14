@@ -130,7 +130,7 @@ export const DIFERENCAS: readonly LinhaDiferenca[] = [
 /** Só fatos do produto: nada de depoimento, contador ou número de assinantes. */
 export const CONFIANCA: ReadonlyArray<{ titulo: string; texto: string }> = [
   { titulo: 'Fonte oficial: PNCP', texto: 'Os editais vêm do Portal Nacional de Contratações Públicas, sempre com o link do edital oficial.' },
-  { titulo: 'Atualizado a cada 3 horas', texto: 'Lemos as licitações abertas dos 27 estados a cada 3 horas.' },
+  { titulo: 'Atualizado várias vezes ao dia', texto: 'Lemos as licitações abertas dos 27 estados várias vezes ao dia.' },
   { titulo: 'Como os alertas funcionam', texto: `${ROTINA_ENVIO} Sem novidade, não mandamos e-mail.` },
   { titulo: 'Pix Automático ou cartão', texto: 'Pagamento processado pela Cakto, mensal ou anual.' },
   { titulo: 'Cancele quando quiser', texto: 'O Pro continua até o fim do período que você já pagou.' },
@@ -148,7 +148,7 @@ export const PERGUNTAS: ReadonlyArray<{ pergunta: string; resposta: string }> = 
   {
     pergunta: 'De onde vêm os dados?',
     resposta:
-      'Do PNCP, o Portal Nacional de Contratações Públicas. O Edital Map lê as licitações abertas dos 27 estados a cada 3 horas. Antes de participar, confira sempre o edital oficial.',
+      'Do PNCP, o Portal Nacional de Contratações Públicas. O Edital Map lê as licitações abertas dos 27 estados várias vezes ao dia. Antes de participar, confira sempre o edital oficial.',
   },
   {
     pergunta: 'A que horas chegam os alertas?',

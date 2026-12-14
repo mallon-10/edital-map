@@ -1,7 +1,8 @@
 import { NOMES_UF } from '../estados';
 import { data, moeda, numero } from '../formato';
 import { modalidadeCurta } from '../participacao';
-import { assunto, nomeProprio } from '../texto';
+import { nomeProprio } from '../texto';
+import { tituloSimples } from '../titulo';
 import type { Edital } from '../tipos';
 import { UFS_BRASIL } from '../eventos';
 import { ASSUNTOS, type Assunto, naUf, SEGMENTO_ORGAO } from './assuntos';
@@ -65,16 +66,16 @@ function contagem(p: Pagina, total: number): string {
 }
 
 export function descricaoDaPagina(p: Pagina, total: number): string {
-  if (total === 0) return `${contagem(p, 0)}. O Edital Map mostra as licitações do PNCP no mapa, atualizadas a cada 3 horas.`;
+  if (total === 0) return `${contagem(p, 0)}. O Edital Map mostra as licitações do PNCP no mapa, atualizadas várias vezes ao dia.`;
   const prefeitura = p.cidade && !p.orgao ? `, da Prefeitura de ${p.cidade.nome} e de outros órgãos da cidade` : '';
-  return `${contagem(p, total)}${prefeitura}, direto do PNCP e atualizados a cada 3 horas. Veja prazos, valores e órgãos no mapa.`;
+  return `${contagem(p, total)}${prefeitura}, direto do PNCP e atualizados várias vezes ao dia. Veja prazos, valores e órgãos no mapa.`;
 }
 
 export function introDaPagina(p: Pagina, total: number): string {
   const busca = p.assunto ? ` A busca inclui termos parecidos com "${p.assunto.termo}", no objeto e nos itens do edital.` : '';
-  if (total === 0) return `${contagem(p, 0)}. Os editais chegam do PNCP (Portal Nacional de Contratações Públicas) a cada 3 horas.${busca}`;
+  if (total === 0) return `${contagem(p, 0)}. Os editais chegam do PNCP (Portal Nacional de Contratações Públicas) várias vezes ao dia.${busca}`;
   const ordem = p.assunto ? `os que mais falam de ${p.assunto.nome}` : 'os que encerram antes';
-  return `${contagem(p, total)} no PNCP (Portal Nacional de Contratações Públicas), com prazo para enviar proposta. A lista é atualizada a cada 3 horas e mostra primeiro ${ordem}.${busca}`;
+  return `${contagem(p, total)} no PNCP (Portal Nacional de Contratações Públicas), com prazo para enviar proposta. A lista é atualizada várias vezes ao dia e mostra primeiro ${ordem}.${busca}`;
 }
 
 /** Link "Ver todos no mapa": a mesma busca na página inicial . */
@@ -175,13 +176,13 @@ const MAX_ASSUNTO_TITULO = 70;
 
 /**
  * Título do edital para o Google: "Luvas nitrílicas · Pregão em Salvador/BA". A busca típica é
- * "pregão/licitação de X em cidade"; o h1 da página continua só com o assunto.
+ * "pregão/licitação de X em cidade", então o produto vem primeiro: o "Aquisição de" do h1 sai (a modalidade já diz que é compra).
  */
 export function tituloDoEdital(e: Pick<Edital, 'objeto' | 'modalidade_nome' | 'municipio_nome' | 'uf'>): string {
-  let t = assunto(e.objeto).titulo;
+  let t = tituloSimples(e.objeto).titulo.replace(/^Aquisição de /, '').replace(/^./, (c) => c.toLocaleUpperCase('pt-BR'));
   if (t.length > MAX_ASSUNTO_TITULO) {
     const espaco = t.lastIndexOf(' ', MAX_ASSUNTO_TITULO);
-    t = `${t.slice(0, espaco > 20 ? espaco : MAX_ASSUNTO_TITULO).replace(/[s,;:.–-]+$/, '')}…`;
+    t = `${t.slice(0, espaco > 20 ? espaco : MAX_ASSUNTO_TITULO).replace(/[\s,;:.–-]+$/, '')}…`;
   }
   const modalidade = e.modalidade_nome?.split(' - ')[0].trim() || 'Licitação';
   const onde = e.municipio_nome ? `em ${e.municipio_nome}/${e.uf}` : `em ${e.uf}`;
@@ -201,7 +202,7 @@ export function descricaoDoEdital(e: Edital): string {
 }
 
 /** Parâmetros que formam uma busca na página inicial (lib/urlBusca.ts); utm_*, gclid e afins não contam. */
-const PARAMETROS_BUSCA = ['q', 'uf', 'municipio', 'valor', 'modalidades', 'orgao', 'raio', 'dias', 'ordem', 'pagina', 'vista', 'tela'];
+const PARAMETROS_BUSCA = ['q', 'uf', 'municipio', 'valor', 'valor_max', 'meepp', 'modalidades', 'orgao', 'raio', 'dias', 'publicada', 'ordem', 'pagina', 'vista', 'tela'];
 
 export function temBusca(params: Record<string, string | string[] | undefined>): boolean {
   return PARAMETROS_BUSCA.some((k) => params[k] !== undefined);

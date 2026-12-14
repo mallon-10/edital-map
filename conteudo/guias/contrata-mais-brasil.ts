@@ -200,7 +200,7 @@ export const guia: Guia = {
         {
           tipo: 'paragrafo',
           texto:
-            'O Edital Map mostra, de graça, na [busca e no mapa](/), os editais abertos do PNCP, atualizados a cada 3 horas: pregão, concorrência eletrônica, dispensa e credenciamento. Quem quer ir além das pequenas demandas pode começar pelas [dispensas abertas](/licitacoes/dispensa). Os Alertas por e-mail são do plano [Pro](/planos).',
+            'O Edital Map mostra, de graça, na [busca e no mapa](/), os editais abertos do PNCP, atualizados várias vezes ao dia: pregão, concorrência eletrônica, dispensa e credenciamento. Quem quer ir além das pequenas demandas pode começar pelas [dispensas abertas](/licitacoes/dispensa). Os Alertas por e-mail são do plano [Pro](/planos).',
         },
       ],
     },

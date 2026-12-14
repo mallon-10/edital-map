@@ -11,12 +11,14 @@ type Props = {
   ativo: boolean;
   /** Chip de 44 px (folha de Filtros do celular). */
   grande?: boolean;
+  /** Painel de 320 px (campos lado a lado, listas com nome e número). */
+  largo?: boolean;
   /** Pode ser uma função que recebe `fechar`, para o painel se fechar ao escolher um item (o foco volta ao chip). */
   children: ReactNode | ((fechar: () => void) => ReactNode);
 };
 
 /** Chip que abre um painel. O painel é `fixed` para não ser cortado pela linha de chips que rola de lado no celular. */
-export function Popover({ nome, rotulo, ativo, grande = false, children }: Props) {
+export function Popover({ nome, rotulo, ativo, grande = false, largo = false, children }: Props) {
   const [aberto, setAberto] = useState(false);
   const [posicao, setPosicao] = useState({ top: 0, left: 0 });
   const botao = useRef<HTMLButtonElement>(null);
@@ -64,7 +66,7 @@ export function Popover({ nome, rotulo, ativo, grande = false, children }: Props
 
   function alternar() {
     const r = botao.current?.getBoundingClientRect();
-    if (r) setPosicao({ top: r.bottom + 6, left: Math.max(8, Math.min(r.left, window.innerWidth - 272)) });
+    if (r) setPosicao({ top: r.bottom + 6, left: Math.max(8, Math.min(r.left, window.innerWidth - (largo ? 336 : 272))) });
     setAberto((a) => !a);
   }
 
@@ -77,7 +79,7 @@ export function Popover({ nome, rotulo, ativo, grande = false, children }: Props
     <>
       <button ref={botao} type="button" aria-expanded={aberto} aria-controls={id} onClick={alternar} className={chip(ativo, grande)}>
         {rotulo}
-        <Seta className="size-3.5" />
+        <Seta className={`size-3.5 text-ink-muted transition-transform ${aberto ? 'rotate-180' : ''}`} />
       </button>
       {aberto ? (
         <div
@@ -86,7 +88,7 @@ export function Popover({ nome, rotulo, ativo, grande = false, children }: Props
           role="dialog"
           aria-label={nome}
           style={{ position: 'fixed', top: posicao.top, left: posicao.left }}
-          className="z-40 w-64 rounded-md border border-line bg-raised p-3 shadow-[0_8px_24px_rgba(12,35,64,.14)]"
+          className={`z-50 max-h-[calc(100dvh-160px)] overflow-y-auto rounded-md border border-line bg-raised p-3 shadow-flutua ${largo ? 'w-80' : 'w-64'}`}
         >
           {typeof children === 'function' ? children(fechar) : children}
         </div>

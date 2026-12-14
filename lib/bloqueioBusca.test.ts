@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { createElement, createRef } from 'react';
+import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BloqueioBusca } from '@/components/inicio/BloqueioBusca';
@@ -7,7 +7,7 @@ import { ColunaLista } from '@/components/inicio/ColunaLista';
 import { temMais } from './inicio';
 import type { EditalResumo, FiltrosTela } from './tipos';
 
-const VAZIO: FiltrosTela = { q: 'uniforme', uf: '', cidade: null, valorMin: null, modalidades: [], seteDias: false, orgao: null, raio: null };
+const VAZIO: FiltrosTela = { q: 'uniforme', uf: '', cidade: null, valorMin: null, modalidades: [], dias: null, valorMax: null, soMeEpp: false, publicadaHa: null, orgao: null, raio: null };
 const limpo = (h: string) => h.replace(/<!-- -->/g, '');
 const ler = (caminho: string) => readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8');
 const nada = () => undefined;
@@ -43,8 +43,7 @@ describe('lista limitada', () => {
   function lista(extra: object) {
     const props = {
       agora: new Date('2026-10-31T12:00:00Z'), filtros: VAZIO, carregandoLista: false, erro: null, erroExportar: null, carregandoMais: false, erroMais: null,
-      ordem: 'relevancia', temTermo: true, listaRef: createRef<HTMLDivElement>(), aoRolar: nada, aoTirarCidade: nada, aoSelecionar: nada, aoMudarPrazo: nada, aoMudarOrdem: nada,
-      aoCarregarMais: nada, aoRecomecar: nada, aoAplicar: nada, ...extra,
+      aoSelecionar: nada, aoCarregarMais: nada, aoRecomecar: nada, aoAplicar: nada, ...extra,
     };
     return limpo(renderToStaticMarkup(createElement(ColunaLista, props as never)));
   }

@@ -1,7 +1,6 @@
 import type { FiltrosTela, ResultadoBusca } from '../tipos';
-import type { Tela } from '../urlBusca';
 
-/** Estado da página inicial guardado ao sair dela, para voltar do edital com a mesma busca, lista, tela e posição. */
+/** Estado da página inicial guardado ao sair dela, para voltar do edital com a mesma busca, lista e posição. */
 export type Volta = {
   /** Endereço (urlDaBusca) em que o estado vale. */
   endereco: string;
@@ -9,11 +8,8 @@ export type Volta = {
   /** Última busca que o mapa mostrou. */
   filtrosMapa: FiltrosTela;
   resultado: ResultadoBusca;
-  tela: Tela;
   selecionadoId: string | null;
-  /** Posição da lista (scrollTop). */
-  rolagem: number;
-  /** Posição da página (window.scrollY), para quando a página inteira rola (celular). */
+  /** Posição da página (window.scrollY). */
   rolagemPagina?: number;
 };
 

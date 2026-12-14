@@ -102,7 +102,7 @@ export const guia: Guia = {
         {
           tipo: 'paragrafo',
           texto:
-            `O Edital Map é um dos serviços privados. Ele lê os dados abertos do PNCP a cada 3 horas e mostra os editais abertos num [mapa](/). É gratuito buscar, ver no mapa, filtrar por raio em km e por órgão e exportar. No plano grátis, cada pesquisa por palavra mostra 5 editais, e a planilha traz esses 5. O [plano Pro](/planos), de ${PRECO_PRO_MENSAL}, libera todos e inclui os [Alertas](/alertas) por e-mail e o Meu Radar.`,
+            `O Edital Map é um dos serviços privados. Ele lê os dados abertos do PNCP várias vezes ao dia e mostra os editais abertos num [mapa](/). É gratuito buscar, ver no mapa, filtrar por raio em km e por órgão e exportar. No plano grátis, cada pesquisa por palavra mostra 5 editais, e a planilha traz esses 5. O [plano Pro](/planos), de ${PRECO_PRO_MENSAL}, libera todos e inclui os [Alertas](/alertas) por e-mail e o Meu Radar.`,
         },
         {
           tipo: 'paragrafo',

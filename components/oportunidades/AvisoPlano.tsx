@@ -14,7 +14,7 @@ export function AvisoPlano({ mensagem, planos, aoFechar }: { mensagem: string; p
     <span
       role="status"
       onKeyDown={(e) => (e.key === 'Escape' ? aoFechar() : undefined)}
-      className="absolute right-0 top-full z-30 mt-2 flex w-72 max-w-[calc(100vw-32px)] flex-col gap-2 rounded-md border border-pin bg-pin-soft p-3 text-left text-[13px] font-normal text-ink"
+      className="absolute right-0 top-full z-30 mt-2 flex w-72 max-w-[calc(100vw-32px)] flex-col gap-2 rounded-md border border-line bg-raised p-3 shadow-flutua text-left text-[13px] font-normal text-ink"
     >
       <span className="font-semibold">{mensagem}</span>
       {planos ? <span className="text-ink-muted">{MENSAGENS_LIMITE_CONTA.salvosConvite}</span> : null}

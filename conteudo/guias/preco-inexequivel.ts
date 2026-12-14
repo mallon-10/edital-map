@@ -205,7 +205,7 @@ export const guia: Guia = {
         {
           tipo: 'paragrafo',
           texto:
-            'O [Edital Map](/) mostra de graça, em busca e mapa, os editais abertos do PNCP, atualizados a cada 3 horas. Antes de calcular, abra o edital e veja o valor estimado, quando informado. Comece pelos [pregões eletrônicos](/licitacoes/pregao-eletronico) ou pelas [concorrências](/licitacoes/concorrencia) abertas.',
+            'O [Edital Map](/) mostra de graça, em busca e mapa, os editais abertos do PNCP, atualizados várias vezes ao dia. Antes de calcular, abra o edital e veja o valor estimado, quando informado. Comece pelos [pregões eletrônicos](/licitacoes/pregao-eletronico) ou pelas [concorrências](/licitacoes/concorrencia) abertas.',
         },
         {
           tipo: 'paragrafo',

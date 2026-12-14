@@ -12,7 +12,8 @@ import { OPEN_GRAPH_BASE } from '@/lib/seo/site';
 import { edital } from '@/lib/servidor/consultas';
 import { planoDaPagina } from '@/lib/servidor/plano';
 import { contextoDaPagina } from '@/lib/servidor/registro';
-import { assunto, nomeProprio } from '@/lib/texto';
+import { nomeProprio } from '@/lib/texto';
+import { tituloSimples } from '@/lib/titulo';
 
 type Props = { searchParams: Promise<{ edital?: string | string[] }> };
 
@@ -39,7 +40,7 @@ async function editalDaTriagem(slug: string | null): Promise<EditalAssessoria | 
   if (!e || !mostrarAssessoria(e, new Date())) return null;
   return {
     slug: e.slug,
-    titulo: assunto(e.objeto).titulo,
+    titulo: tituloSimples(e.objeto).titulo,
     orgao: nomeProprio(e.orgao_nome),
     local: `${e.municipio_nome ?? '—'}/${e.uf}`,
     encerramento_em: e.encerramento_em,

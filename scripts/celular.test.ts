@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { itemDaBarra } from '../components/BarraCelular';
 import { ALTURA_GAVETA_RECOLHIDA } from '../components/GavetaCelular';
 
 const ler = (caminho: string) => readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8');
@@ -43,86 +44,73 @@ describe('celular', () => {
     expect(layout).toContain('<BarraCelularGlobal />');
   });
 
-  it('barra com Mapa · Lista · Alertas · Planos, nessa ordem, e área de toque de 60 px', () => {
+  it('barra com Buscar · Radar · Salvas · Alertas · Planos, nessa ordem, e área de toque de 60 px', () => {
     const barra = ler('components/BarraCelular.tsx');
-    const posicoes = ['>Mapa<', '>Lista<', '>Alertas<', '>Planos<'].map((t) => barra.indexOf(t));
+    const posicoes = ['>Buscar<', '>Radar<', '>Salvas<', '>Alertas<', '>Planos<'].map((t) => barra.lastIndexOf(t));
     expect(posicoes.every((p) => p > -1)).toBe(true);
     expect([...posicoes].sort((a, b) => a - b)).toEqual(posicoes);
     expect(barra).toContain('h-[60px]');
     expect(barra).toContain('lg:hidden');
   });
-
-  it('links da barra para uma busca na página inicial não pré-carregam (o pré-carregamento contaria a busca)', () => {
-    const barra = ler('components/BarraCelular.tsx');
-    const daInicial = aberturasDeLink(barra).filter((a) => !a.includes('href="/alertas"') && !a.includes('href="/planos"'));
-    expect(daInicial.length).toBeGreaterThan(0);
-    for (const a of daInicial) expect(a).toContain('prefetch={false}');
+  it('o item aceso acompanha a página; quem assina vê Assinatura no lugar de Planos', () => {
+    expect(itemDaBarra('/')).toBe('buscar');
+    expect(itemDaBarra('/edital/x-2026-1')).toBe('buscar');
+    expect(itemDaBarra('/radar/editar')).toBe('radar');
+    expect(itemDaBarra('/oportunidades')).toBe('salvas');
+    expect(itemDaBarra('/alertas/novo')).toBe('alertas');
+    expect(itemDaBarra('/planos')).toBe('planos');
+    expect(itemDaBarra('/guias')).toBeNull();
+    expect(ler('components/BarraCelular.tsx')).toContain("link('planos', '/assinatura'");
   });
 
-  it('página inicial no celular: uma página que rola, o mapa em cima no cartão do topo e a lista no fluxo embaixo', () => {
-    // A página cresce com a lista em todas as larguras (visual novo de 21/10/2026: o mapa fica no cartão do topo).
+  it('links da barra não pré-carregam (o pré-carregamento contaria a busca)', () => {
+    const links = aberturasDeLink(ler('components/BarraCelular.tsx'));
+    expect(links.length).toBeGreaterThan(0);
+    for (const a of links) expect(a).toContain('prefetch={false}');
+  });
+
+  it('página inicial: quem rola é a página; a lista vem primeiro no celular e o mapa é uma tela à parte', () => {
     const pagina = ler('app/page.tsx');
-    expect(pagina).toContain('className="flex flex-col"');
     expect(pagina).not.toMatch(/h-dvh/);
     const explorador = ler('components/Explorador.tsx');
-    // O mapa vem primeiro no cartão no celular, com 46svh; no computador vai para a metade direita do cartão.
-    expect(explorador).toMatch(/'relative order-first h-\[46svh\][^']*\blg:order-last\b/);
-    // Tela cheia: o mapa cobre a página (Esc sai).
-    expect(explorador).toContain("'fixed inset-0 z-50 h-dvh");
-    expect(explorador).toContain("if (e.key === 'Escape') setMapaCheio(false);");
-    // A lista não cobre o mapa (nada de painel fixo ou absoluto) e é o alvo do botão Lista.
+    // Lado a lado, o mapa só existe no computador e fica preso enquanto a lista rola.
+    expect(explorador).toMatch(/'sticky top-\[68px\] hidden [^']*\blg:block'/);
+    // O mapa (biblioteca e fundo) só é baixado onde aparece.
+    expect(explorador).toContain("const mostrarMapa = celular !== null && (soMapa || (vista === 'combinada' && !celular));");
+    expect(explorador).toContain('{mostrarMapa ? (');
     const lista = explorador.match(/<section\s+aria-label="Lista de editais"[^>]*>/)?.[0] ?? '';
     expect(lista).not.toBe('');
     expect(lista).not.toMatch(/\b(fixed|absolute)\b/);
-    expect(explorador).toContain('scrollIntoView');
-    // A lista só rola por dentro a partir de lg; no celular quem rola é a página.
-    const coluna = ler('components/inicio/ColunaLista.tsx');
-    expect(coluna).not.toMatch(/className=\{?[`"][^`"]*(?<!lg:)overflow-y-auto/);
-    expect(coluna).not.toContain('recolhida');
+    expect(ler('components/inicio/ColunaLista.tsx')).not.toContain('overflow-y-auto');
+  });
+  it('celular: um botão troca entre lista e mapa, acima da barra de navegação', () => {
+    const explorador = ler('components/Explorador.tsx');
+    expect(explorador).toContain("onClick={() => mudarVista(soMapa ? 'combinada' : 'mapa')}");
+    expect(explorador).toMatch(/fixed bottom-\[calc\(var\(--altura-barra\)\+14px\)\][^"]*\bh-11\b[^"]*\blg:hidden\b/);
   });
 
-  it('celular: a busca vira campo + "Filtros (n)" e os chips vão para a folha', () => {
-    const busca = ler('components/inicio/BuscaPrincipal.tsx');
-    expect(busca).toContain('Filtros (${filtrosAtivos})');
-    expect(ler('components/Explorador.tsx')).toMatch(/<div className="hidden lg:block">\s*<Chips/);
+  it('celular: campo, "Filtros (n)" e os outros filtros numa folha que sobe de baixo', () => {
+    const barra = ler('components/inicio/BarraFiltros.tsx');
+    expect(barra).toContain('Filtros (${n})');
+    expect(ler('components/Explorador.tsx')).toMatch(/lg:hidden">\s*<FiltrosRapidos/);
+    expect(ler('components/Explorador.tsx')).toMatch(/hidden min-w-0 flex-1 lg:flex">\s*<BarraFiltros/);
     const folha = ler('components/inicio/FolhaFiltros.tsx');
     expect(folha).toContain('Limpar filtros');
     expect(folha).toContain('/api/contagem?');
-    expect(folha).toContain('emFolha');
   });
 
-  it('a rolagem só acende o item da barra: não troca a tela nem o endereço (replaceState cancelaria a ida ao edital)', () => {
-    const explorador = ler('components/Explorador.tsx');
-    const inicio = explorador.indexOf('telaPelaRolagem({');
-    const fim = explorador.indexOf("addEventListener('scroll'", inicio);
-    expect(inicio).toBeGreaterThan(-1);
-    expect(fim).toBeGreaterThan(inicio);
-    // O efeito inteiro do espião: do começo do useEffect até o addEventListener.
-    const espiao = explorador.slice(explorador.lastIndexOf('useEffect(', inicio), fim);
-    expect(espiao).toContain('setAtivoBarra(');
-    expect(espiao).not.toMatch(/trocarTela|irPara|replaceState|setTela\(/);
-    expect(explorador).toContain('<BarraCelular ativo={ativoBarra}');
-  });
-
-  it('fora da inicial, Mapa e Lista levam à última busca (Mapa no topo, Lista na lista)', () => {
+  it('fora da inicial, Buscar volta para a última busca', () => {
     const barra = ler('components/BarraCelular.tsx');
-    expect(barra).toContain("comTela(busca, 'mapa')");
-    expect(barra).toContain("comTela(busca, 'lista')");
+    expect(barra).toContain('setBusca(lerUltimaBusca())');
+    expect(barra).toContain("link('buscar', busca");
   });
 
-  it('toque de 44 px no celular: lupa da busca e chips da folha (o computador continua igual)', () => {
-    const busca = ler('components/inicio/BuscaPrincipal.tsx');
-    expect(busca).toMatch(/aria-label="Buscar"[\s\S]*?className="[^"]*\bsize-11\b[^"]*\blg:size-9\b/);
-    const estilos = ler('components/inicio/estilos.ts');
-    expect(estilos).toMatch(/grande \? 'h-11' : 'h-9'/);
-    const chips = ler('components/inicio/Chips.tsx');
-    expect(chips).toContain('grande={emFolha}');
-  });
-
-  it('celular: sem espaço da linha de chips escondida acima do mapa', () => {
-    const explorador = ler('components/Explorador.tsx');
-    expect(explorador).toContain('lg:space-y-3');
-    expect(explorador).not.toMatch(/className="[^"]*(?<!lg:)space-y-3/);
+  it('toque de 44 px nos filtros do celular (o computador fica compacto)', () => {
+    expect(ler('components/inicio/estilos.ts')).toMatch(/grande \? 'h-11' : 'h-9'/);
+    const barra = ler('components/inicio/BarraFiltros.tsx');
+    const rapidos = barra.slice(barra.indexOf('export function FiltrosRapidos'));
+    expect(rapidos.match(/className=\{chip\(/g)?.length).toBe(4);
+    expect(rapidos.match(/className=\{chip\([^}]*, true\)\}/g)?.length).toBe(4);
   });
 
   it('página do edital no celular: "Abrir edital oficial" fixo acima da barra de navegação', () => {
@@ -130,9 +118,9 @@ describe('celular', () => {
     expect(pagina).toContain('bottom-[var(--altura-barra)]');
     expect(pagina).toContain('variante="barra"');
   });
-  it('card da lista: clicar, tocar ou Enter abre o edital em todas as larguras; o mouse por cima acende o ponto no mapa', () => {
-    const card = ler('components/inicio/CardCompacto.tsx');
-    expect(card).toContain('href={`/edital/${edital.slug}`}');
+  it('card: clicar, tocar ou Enter abre o edital em todas as larguras; o mouse por cima acende o ponto no mapa', () => {
+    const card = ler('components/edital/CardEdital.tsx');
+    expect(card).toContain('href={`/edital/${e.slug}`}');
     expect(card).toContain('onMouseEnter={aoSelecionar}');
     expect(card).not.toContain('preventDefault');
   });
@@ -145,31 +133,22 @@ describe('celular', () => {
     expect(ler('app/edital/[slug]/page.tsx')).toContain('pl-[calc(16px+env(safe-area-inset-left))] pr-[calc(16px+env(safe-area-inset-right))]');
   });
 
-  it('lista: contagem e Exportar quebram linha em vez de cortar o botão (coluna de 360 px, zoom alto)', () => {
-    expect(ler('components/inicio/ColunaLista.tsx')).toContain('<div className="flex flex-wrap items-center gap-x-2 gap-y-2">');
-  });
-
-  it('o mapa fica no cartão do topo e só existe na vista Mapa; na vista Lista o cartão oferece "Mostrar o mapa"', () => {
-    const explorador = ler('components/Explorador.tsx');
-    expect(explorador).toMatch(/\{naLista \? null : \(\s*<section\s+aria-label="Mapa"/);
-    expect(explorador).toContain("aoMostrarMapa={() => mudarVista('mapa')}");
-    expect(explorador).toContain('lg:grid-cols-[minmax(0,1fr)_320px]');
-    expect(ler('components/inicio/CartaoTopo.tsx')).toContain('aria-label="Mostrar o mapa"');
+  it('cabeçalho dos resultados quebra linha em vez de cortar os botões (coluna estreita, zoom alto)', () => {
+    expect(ler('components/inicio/CabecalhoResultados.tsx')).toContain('flex flex-wrap items-end justify-between');
   });
 
   it('vista, página e ordem só entram no endereço por trocarEndereco', () => {
-    for (const f of ['components/Explorador.tsx', 'components/inicio/ColunaLista.tsx', 'components/inicio/CartaoTopo.tsx', 'components/inicio/Paginacao.tsx']) {
+    for (const f of ['components/Explorador.tsx', 'components/inicio/ColunaLista.tsx', 'components/inicio/CabecalhoResultados.tsx', 'components/inicio/Paginacao.tsx']) {
       expect(ler(f)).not.toContain('history.replaceState');
       expect(ler(f)).not.toContain('history.pushState');
     }
     expect(ler('components/Explorador.tsx')).toContain('trocarEndereco(urlDaBusca(f, estadoAtual.current))');
   });
 
-  it('voltar ao Mapa recarrega pontos que falharam; na vista Lista a rolagem não acende Mapa', () => {
+  it('abrir o mapa pede de novo os pontos que falharam; trocar a vista não busca a lista', () => {
     const explorador = ler('components/Explorador.tsx');
-    expect(explorador).toContain("if (v === 'mapa' && (erroMapa !== null || !pontosProntos)) void carregarMapa(filtrosDoMapa.current);");
-    expect(explorador).toContain("if (estadoAtual.current.vista === 'lista') return;");
-    // Barra: Mapa numa vista Lista troca de vista (uma escrita no endereço), não troca e depois rola de novo.
-    expect(explorador).not.toMatch(/if \(vista !== 'mapa'\) mudarVista\('mapa'\);\s*irPara\('mapa'/);
+    const mudar = explorador.slice(explorador.indexOf('function mudarVista('), explorador.indexOf('function aplicar('));
+    expect(mudar).toContain("if (v !== 'lista' && erroMapa !== null) void carregarMapa(filtrosDoMapa.current);");
+    expect(mudar).not.toMatch(/carregarLista|registrar/);
   });
 });

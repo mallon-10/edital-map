@@ -125,7 +125,7 @@ export function PaginaGuia({ guia: g, nomesDosEditais, relacionados }: {
           <section className="flex flex-col gap-3 rounded-[22px] bg-ink p-6 text-surface lg:p-8">
             <h2 className="text-[22px] font-bold leading-tight">Encontre os editais abertos do seu ramo</h2>
             <p className="max-w-[60ch] text-[15px] opacity-90">
-              O Edital Map mostra no mapa as licitações abertas do PNCP, atualizadas a cada 3 horas. Com o Pro, as novas chegam no seu e-mail.
+              O Edital Map mostra no mapa as licitações abertas do PNCP, atualizadas várias vezes ao dia. Com o Pro, as novas chegam no seu e-mail.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="/" prefetch={false} className="inline-flex h-11 items-center rounded-full bg-pin px-5 text-[15px] font-semibold text-on-pin hover:bg-pin-strong hover:text-surface">

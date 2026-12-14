@@ -192,7 +192,7 @@ export const guia: Guia = {
         {
           tipo: 'paragrafo',
           texto:
-            'O Edital Map não consulta o CEIS nem o CNEP: essa checagem é feita nos sites oficiais acima. Ele ajuda a achar as compras. Na [busca e no mapa](/), grátis, você vê os editais abertos do PNCP, atualizados a cada 3 horas.',
+            'O Edital Map não consulta o CEIS nem o CNEP: essa checagem é feita nos sites oficiais acima. Ele ajuda a achar as compras. Na [busca e no mapa](/), grátis, você vê os editais abertos do PNCP, atualizados várias vezes ao dia.',
         },
         {
           tipo: 'paragrafo',

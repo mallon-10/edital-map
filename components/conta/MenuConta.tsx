@@ -65,7 +65,7 @@ export function MenuConta() {
   if (conta.carregando) return <span className="inline-block h-9 w-16" aria-hidden="true" />;
   if (!conta.email) {
     return (
-      <Link href="/entrar" prefetch={false} className="inline-flex h-10 shrink-0 items-center rounded-full border border-line-strong bg-raised px-3.5 text-[13px] font-semibold text-ink hover:bg-sunken lg:h-11 lg:px-5 lg:text-sm">
+      <Link href="/entrar" prefetch={false} className="inline-flex h-9 shrink-0 items-center rounded-sm px-3 text-sm font-medium text-ink hover:bg-sunken">
         Entrar
       </Link>
     );
@@ -105,9 +105,9 @@ export function MenuConta() {
         aria-expanded={aberto}
         aria-haspopup="menu"
         aria-label={`Conta ${conta.email}`}
-        className="inline-flex h-10 items-center gap-2 rounded-full px-1.5 text-sm font-semibold hover:bg-raised lg:h-11 lg:px-2.5"
+        className="inline-flex h-10 items-center gap-2 rounded-sm px-1.5 text-sm font-medium hover:bg-sunken lg:px-2"
       >
-        <span aria-hidden="true" className="inline-flex size-7 items-center justify-center rounded-full bg-pin-soft font-mono text-[13px] text-pin-strong">
+        <span aria-hidden="true" className="inline-flex size-7 items-center justify-center rounded-full bg-pin-soft text-[13px] text-pin-strong">
           {conta.email.slice(0, 1).toUpperCase()}
         </span>
         <span className="hidden max-w-[12rem] truncate lg:inline">{conta.email}</span>
@@ -121,7 +121,7 @@ export function MenuConta() {
           onKeyDown={teclaNoMenu}
           // Clique com o mouse não tira o foco do menu (senão o onBlur da caixa o fecharia antes do clique).
           onMouseDown={(e) => e.preventDefault()}
-          className="absolute right-0 top-full z-50 mt-2 flex w-64 flex-col rounded-md border border-line bg-raised p-1">
+          className="absolute right-0 top-full z-50 mt-2 flex w-64 flex-col rounded-md border border-line bg-raised p-1 shadow-flutua">
           <p className="truncate px-3 py-2 text-xs text-ink-muted">{conta.email}</p>
           <Link role="menuitem" href="/radar" prefetch={false} className={ITEM} onClick={() => setAberto(false)}>
             Meu Radar
@@ -130,7 +130,7 @@ export function MenuConta() {
             Editar meu radar
           </Link>
           <Link role="menuitem" href="/oportunidades" prefetch={false} className={ITEM} onClick={() => setAberto(false)}>
-            Minhas Oportunidades
+            Oportunidades salvas
           </Link>
           <Link role="menuitem" href="/alertas" prefetch={false} className={ITEM} onClick={() => setAberto(false)}>
             Alertas

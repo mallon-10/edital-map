@@ -164,7 +164,7 @@ export const guia: Guia = {
         {
           tipo: 'paragrafo',
           texto:
-            'O Edital Map não mostra os planos. Ele cuida da etapa seguinte: a [busca e o mapa](/), grátis, trazem os editais abertos do PNCP, atualizados a cada 3 horas. Compare o que está no plano com o que já virou compra em páginas como [uniformes](/licitacoes/uniformes) e [EPI](/licitacoes/epi).',
+            'O Edital Map não mostra os planos. Ele cuida da etapa seguinte: a [busca e o mapa](/), grátis, trazem os editais abertos do PNCP, atualizados várias vezes ao dia. Compare o que está no plano com o que já virou compra em páginas como [uniformes](/licitacoes/uniformes) e [EPI](/licitacoes/epi).',
         },
         {
           tipo: 'paragrafo',

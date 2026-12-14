@@ -31,7 +31,7 @@ const {
 } = await import('./consultas');
 
 const SEM_FILTRO: FiltrosBusca = {
-  q: null, uf: null, ibge: null, dias: null, pagina: 1, ordem: null, valorMin: null, modalidades: null, orgao: null, raio: null,
+  q: null, uf: null, ibge: null, dias: null, pagina: 1, ordem: null, valorMin: null, modalidades: null, orgao: null, raio: null, valorMax: null, soMeEpp: false, publicadaHa: null,
 };
 const chaves = (args: Record<string, unknown>) => Object.keys(args).sort();
 
@@ -51,7 +51,7 @@ describe('contrato com as funções SQL (0007)', () => {
 
   it('buscarEditais chama buscar_editais com os argumentos da 0007', async () => {
     await buscarEditais({
-      q: 'luva', uf: 'SC', ibge: '4209102', dias: 7, pagina: 3, ordem: null, valorMin: 1000, modalidades: [6, 8], orgao: '83102244000102', raio: 100,
+      q: 'luva', uf: 'SC', ibge: '4209102', dias: 7, pagina: 3, ordem: null, valorMin: 1000, modalidades: [6, 8], orgao: '83102244000102', raio: 100, valorMax: null, soMeEpp: false, publicadaHa: null,
     });
     expect(chamadas).toHaveLength(1);
     expect(chamadas[0].nome).toBe('buscar_editais');
@@ -60,6 +60,18 @@ describe('contrato com as funções SQL (0007)', () => {
       q: 'luva', p_ufs: null, p_ibge: '4209102', p_valor_min: 1000, p_modalidades: [6, 8], p_limite: 20, p_deslocamento: 40,
       p_orgao: '83102244000102', p_raio_km: 100,
     });
+  });
+
+  it('filtros da 0026 só vão quando ligados (sem eles a chamada vale também no banco antigo)', async () => {
+    const ligados = { ...SEM_FILTRO, valorMax: 500_000, soMeEpp: true, publicadaHa: 7 };
+    const novos = { p_valor_max: 500_000, p_so_me_epp: true, p_publicada_dias: 7 };
+    await buscarEditais(ligados);
+    expect(chaves(chamadas[0].args)).toEqual([...ARGS_BUSCA, ...Object.keys(novos)].sort());
+    expect(chamadas[0].args).toMatchObject(novos);
+    chamadas.length = 0;
+    await pontosDoMapa(ligados);
+    expect(chaves(chamadas[0].args)).toEqual([...ARGS_MAPA, ...Object.keys(novos)].sort());
+    expect(chamadas[0].args).toMatchObject(novos);
   });
 
   it('buscarEditais manda todas as chaves também sem filtros', async () => {
@@ -104,7 +116,7 @@ describe('contrato com as funções SQL (0007)', () => {
 
   it('ida e volta: tela → parâmetros da URL → lerFiltros → rpc', async () => {
     const tela: FiltrosTela = {
-      q: 'luva', uf: '', cidade: { ibge: '4209102', nome: 'Joinville', uf: 'SC' }, valorMin: null, modalidades: [], seteDias: false,
+      q: 'luva', uf: '', cidade: { ibge: '4209102', nome: 'Joinville', uf: 'SC' }, valorMin: null, modalidades: [], dias: null, valorMax: null, soMeEpp: false, publicadaHa: null,
       orgao: { cnpj: '83102244000102', nome: 'Município de Joinville' }, raio: 100,
     };
     await buscarEditais(lerFiltros(paraParametros(tela)));

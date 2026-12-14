@@ -2,6 +2,7 @@ import 'server-only';
 import { dadosCompletosAte, type EstadoDaModalidade } from '../atualizacao';
 import { criarCache } from '../cache';
 import { MAX_EXPORTACAO } from '../csv';
+import { AMOSTRA_DIAGNOSTICO, montarDiagnostico, type Diagnostico } from '../diagnostico';
 import { chaveFiltros, limiteDeValor, ordemEfetiva, POR_PAGINA } from '../filtros';
 import { relevancia, type Acertos } from '../relevancia/pontuacao';
 import { interpretarBusca, type Busca } from '../relevancia/termos';
@@ -22,6 +23,15 @@ export type Linha = Record<string, unknown>;
 const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
 const texto = (v: unknown): string | null => (v === null || v === undefined ? null : String(v));
 
+/** Filtros da 0026, só quando ligados: sem eles a chamada é a mesma de antes da migração. */
+function filtrosNovos(f: FiltrosBusca) {
+  return {
+    ...(limiteDeValor(f.valorMax) ? { p_valor_max: f.valorMax } : {}),
+    ...(f.soMeEpp ? { p_so_me_epp: true } : {}),
+    ...(f.publicadaHa ? { p_publicada_dias: f.publicadaHa } : {}),
+  };
+}
+
 /** Argumentos de buscar_editais (0011), sem a página: os termos vão separados (digitados, relacionados, excluídos). */
 function argumentosBusca(f: FiltrosBusca, b: Busca) {
   return {
@@ -36,6 +46,7 @@ function argumentosBusca(f: FiltrosBusca, b: Busca) {
     p_modalidades: f.modalidades,
     p_orgao: f.orgao,
     p_raio_km: f.raio,
+    ...filtrosNovos(f),
     p_termos: b.digitados,
     p_relacionados: b.relacionados.map((r) => r.termo),
     p_excluir: b.excluidos,
@@ -119,6 +130,7 @@ export function pontosDoMapa(f: FiltrosBusca): Promise<PontoMapa[]> {
           p_orgao: f.orgao,
           p_ibge: ibge,
           p_raio_km: f.raio,
+          ...filtrosNovos(f),
         })
         .range(de, de + 999);
       if (error) throw new Error(`mapa_editais: ${error.message}`);
@@ -244,6 +256,14 @@ export async function exportarEditais(f: FiltrosBusca, maximo: number = MAX_EXPO
     console.warn(`relevância diferente entre banco e site em ${divergentes.length} edital(is); primeiros: ${divergentes.slice(0, 3).join(', ')}`);
   }
   return { editais, total };
+}
+
+/** Diagnóstico da empresa: números da busca pelas categorias dela, sem devolver edital nenhum (só contagens). */
+export function diagnosticoDaBusca(f: FiltrosBusca): Promise<Diagnostico> {
+  return cache(`diagnostico:${chaveFiltros({ ...f, pagina: 1, ordem: null })}`, async () => {
+    const { editais, total } = await exportarEditais({ ...f, ordem: null }, AMOSTRA_DIAGNOSTICO);
+    return montarDiagnostico(editais.map((e) => ({ ...e, orgao_nome: nomeProprio(e.orgao_nome) })), total, new Date());
+  });
 }
 
 /** Editais abertos por UF para um termo de assunto (com os relacionados, como a busca); sem termo, todos. */

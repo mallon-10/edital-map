@@ -59,12 +59,12 @@ export function MenuCardRadar({ id }: { id: string }) {
         aria-label="Mais ações"
         disabled={ocupado}
         onClick={() => setAberto((a) => !a)}
-        className="inline-flex size-11 items-center justify-center rounded-sm text-ink-muted hover:bg-sunken disabled:opacity-60"
+        className="inline-flex size-11 lg:size-10 items-center justify-center rounded-sm text-ink-muted hover:bg-sunken disabled:opacity-60"
       >
         <IconeMais className="size-5" />
       </button>
       {aberto ? (
-        <span role="menu" aria-label="Ações do edital" className="absolute right-0 top-full z-30 mt-1 flex w-44 flex-col rounded-md border border-line bg-raised p-1">
+        <span role="menu" aria-label="Ações do edital" className="absolute right-0 top-full z-30 mt-1 flex w-44 flex-col rounded-md border border-line bg-raised p-1 shadow-flutua">
           <button
             role="menuitem"
             type="button"
