@@ -1,8 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { posicaoNoMeio, juntarEditais, OFERTA_FECHADA_DIAS, ofertaFechada, proximaPagina, temMais, tituloDaBusca } from './inicio';
+import { indicadoresDaAbertura, posicaoNoMeio, juntarEditais, OFERTA_FECHADA_DIAS, ofertaFechada, proximaPagina, temMais, tituloDaBusca } from './inicio';
 import type { FiltrosTela } from './tipos';
 
 const VAZIO: FiltrosTela = { q: '', uf: '', cidade: null, valorMin: null, modalidades: [], dias: null, valorMax: null, soMeEpp: false, publicadaHa: null, orgao: null, raio: null };
+
+describe('indicadoresDaAbertura (só números do banco)', () => {
+  it('abertas, novas em 7 dias e o valor mediano, com rótulo', () => {
+    expect(indicadoresDaAbertura(18_125, { novasEmSete: 2_310, mediana: 397_663 })).toEqual([
+      { valor: '18.125', rotulo: 'licitações abertas agora' },
+      { valor: '2.310', rotulo: 'publicadas nos últimos 7 dias' },
+      { valor: 'R$\u00a0397\u00a0mil', rotulo: 'é o valor estimado típico (mediana)' },
+    ]);
+  });
+  it('o que falhou ou deu zero não aparece (nada de "0 novas" nem "R$ 0")', () => {
+    expect(indicadoresDaAbertura(18_125, null).map((i) => i.rotulo)).toEqual(['licitações abertas agora']);
+    expect(indicadoresDaAbertura(0, { novasEmSete: 0, mediana: 0 })).toEqual([]);
+  });
+});
 
 describe('posicaoNoMeio', () => {
   it('depois do 5º edital; lista curta, depois do último', () => {

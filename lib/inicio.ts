@@ -1,4 +1,5 @@
 import { NOMES_UF } from './estados';
+import { moedaCurta, numero } from './formato';
 import { separarNegativos } from './relevancia/termos';
 import { naUf } from './seo/assuntos';
 import { POR_PAGINA } from './filtros';
@@ -18,6 +19,19 @@ export function tituloDaBusca(f: FiltrosTela): string {
   const termo = separarNegativos(f.q).positivo.replace(/\s+/g, ' ').trim();
   const oque = termo ? termo.charAt(0).toLocaleUpperCase('pt-BR') + termo.slice(1) : 'Licitações abertas';
   return `${oque} ${localDaBusca(f) || 'no Brasil'}`;
+}
+
+export type NumerosAbertura = { novasEmSete: number | null; mediana: number | null };
+export type Indicador = { valor: string; rotulo: string };
+
+/** Números da abertura, só com o que o banco respondeu: sem dado (ou zero), o indicador não aparece. Nada de soma do país. */
+export function indicadoresDaAbertura(abertas: number, n: NumerosAbertura | null): Indicador[] {
+  const lista: Indicador[] = [];
+  if (abertas > 0) lista.push({ valor: numero(abertas), rotulo: 'licitações abertas agora' });
+  if (n?.novasEmSete) lista.push({ valor: numero(n.novasEmSete), rotulo: 'publicadas nos últimos 7 dias' });
+  const mediana = moedaCurta(n?.mediana);
+  if (mediana) lista.push({ valor: mediana, rotulo: 'é o valor estimado típico (mediana)' });
+  return lista;
 }
 
 /** Fechar a oferta do Pro esconde o cartão por estes dias (localStorage `em_oferta_fechada`, com a hora em ms). */

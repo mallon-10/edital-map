@@ -1,4 +1,5 @@
 import 'server-only';
+import type { NumerosAbertura } from '../inicio';
 import { type AssuntoContado, montarPanorama, type Panorama, type PanoramaBruto } from '../panorama';
 import { ASSUNTOS } from '../seo/assuntos';
 import { comNovaTentativa, emLotes } from '../seo/sitemap';
@@ -7,13 +8,17 @@ import { supabaseServidor } from './supabase';
 
 const CONTAGENS_POR_VEZ = 4;
 
-/** Editais publicados nos últimos 7 dias, para a abertura da página inicial. Null se a consulta falhar ou não houver nenhum. */
-export async function novasEmSeteDias(): Promise<number | null> {
+/**
+ * Números da abertura da página inicial (0025, cache de 1 h): publicados nos últimos 7 dias e o valor mediano. Mediana, nunca
+ * soma: um valor digitado errado no PNCP (já houve edital de R$ 3,5 trilhões) dominaria a soma do país. Null se a consulta falhar.
+ */
+export async function numerosDaAbertura(): Promise<NumerosAbertura | null> {
   try {
-    return await cacheHora('novas-7-dias', async () => {
+    return await cacheHora('numeros-abertura', async () => {
       const { data, error } = await supabaseServidor().rpc('panorama_abertos', {});
       if (error) throw new Error(`panorama_abertos: ${error.message}`);
-      return (data as PanoramaBruto).publicados_7_dias || null;
+      const b = data as PanoramaBruto;
+      return { novasEmSete: b.publicados_7_dias ?? null, mediana: b.mediana_valor ?? null };
     });
   } catch {
     return null;

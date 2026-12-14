@@ -100,6 +100,24 @@ export function Mapa({ pontos, destaque, aoEscolherCidade, raio, sede, animarFoc
     else if (d.tipo === 'voar') m.flyTo({ center: d.centro, zoom: d.zoom, duration: d.duracao });
   }, [pronto, raio?.lng, raio?.lat, raio?.km, sede?.[0], sede?.[1]]);
 
+  // A caixa muda de tamanho sem a janela mudar (a grade se arruma, a vista troca, o celular gira): o mapa acompanha e, se
+  // ainda mostra o Brasil inteiro, enquadra de novo; com cidade ou raio, quem enquadra é o efeito do foco.
+  useEffect(() => {
+    const m = mapa.current;
+    const el = caixa.current;
+    if (!pronto || !m || !el || typeof ResizeObserver === 'undefined') return;
+    let antes = `${el.clientWidth}x${el.clientHeight}`;
+    const observador = new ResizeObserver(() => {
+      const agora = `${el.clientWidth}x${el.clientHeight}`;
+      if (agora === antes || el.clientWidth === 0 || el.clientHeight === 0) return;
+      antes = agora;
+      m.resize();
+      if (!focado.current) m.fitBounds(BRASIL, { padding: folgaBrasil(window.matchMedia('(max-width: 1023px)').matches, el.clientHeight), duration: 0 });
+    });
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, [pronto]);
+
   useEffect(() => {
     let cancelado = false;
     void (async () => {

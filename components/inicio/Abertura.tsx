@@ -1,17 +1,6 @@
 import type { ReactNode } from 'react';
 import { EXEMPLOS_DE_BUSCA } from '@/lib/categorias';
-import { numero } from '@/lib/formato';
-
-export type Indicador = { valor: string; rotulo: string };
-
-/** Números da abertura, só com o que o banco respondeu: sem dado (ou zero), o indicador não aparece. */
-export function indicadoresDaAbertura(d: { abertas: number; novasEmSete: number | null; valor: string | null }): Indicador[] {
-  const lista: Indicador[] = [];
-  if (d.abertas > 0) lista.push({ valor: numero(d.abertas), rotulo: 'licitações abertas agora' });
-  if (d.valor) lista.push({ valor: d.valor, rotulo: 'em valores estimados pelos órgãos' });
-  if (d.novasEmSete) lista.push({ valor: numero(d.novasEmSete), rotulo: 'publicadas nos últimos 7 dias' });
-  return lista;
-}
+import type { Indicador } from '@/lib/inicio';
 
 /**
  * Abertura da página inicial, só sem busca: o que o site faz, o campo (children), exemplos e três números reais numa linha. Baixa

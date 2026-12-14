@@ -13,7 +13,7 @@ import { guardarUltimaBusca, guardarVolta, tomarVolta, type Volta } from '@/lib/
 import { FILTROS_VAZIOS, normalizarTela, ordemEfetiva, paraParametros, recursosUsados } from '@/lib/filtros';
 import { moedaCurta } from '@/lib/formato';
 import type { Raio } from '@/lib/geo';
-import { juntarEditais, proximaPagina, temMais, tituloDaBusca } from '@/lib/inicio';
+import { indicadoresDaAbertura, juntarEditais, proximaPagina, temMais, tituloDaBusca, type NumerosAbertura } from '@/lib/inicio';
 import { ofertaDaBusca } from '@/lib/ofertaBusca';
 import { resumirPontos } from '@/lib/painel';
 import { urlDosPontos } from '@/lib/pontosMapa';
@@ -23,7 +23,7 @@ import type { Cidade, EditalResumo, FiltrosTela, Ordem, PontoMapa, ResultadoBusc
 import { mesmaBusca, urlDaBusca, type EstadoTela, type Vista } from '@/lib/urlBusca';
 import { CartaoCurso } from './CartaoCurso';
 import { Mapa } from './Mapa';
-import { Abertura, indicadoresDaAbertura } from './inicio/Abertura';
+import { Abertura } from './inicio/Abertura';
 import { BarraFiltros, FiltrosRapidos, SeletorVista } from './inicio/BarraFiltros';
 import { BuscaPrincipal } from './inicio/BuscaPrincipal';
 import { CabecalhoResultados } from './inicio/CabecalhoResultados';
@@ -85,8 +85,8 @@ type Props = {
   inicial: ResultadoBusca;
   agoraInicial: string;
   atualizadoEm: string | null;
-  /** Publicados nos últimos 7 dias em todo o Brasil (null: a consulta falhou). Só aparece na abertura, sem busca. */
-  novasEmSete: number | null;
+  /** Novas em 7 dias e valor mediano do país (null: a consulta falhou). Só aparecem na abertura, sem busca. */
+  numerosAbertura: NumerosAbertura | null;
   /** Oferta do Pro junto da busca (mostrarOferta, decidido no servidor). */
   oferta: boolean;
   /** Pontos do mapa da busca do endereço, chegando depois do HTML (null: sem filtros, vêm da CDN, ou falhou). */
@@ -100,7 +100,7 @@ type Guardavel = Pick<Volta, 'filtros' | 'resultado' | 'selecionadoId'>;
  * Tela de busca (página inicial): campo, filtros presos no topo e os resultados em lista, mapa ou os dois lado a lado. Guarda a
  * busca no endereço, restaura tudo na volta do edital e mede a busca.
  */
-export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInicial, atualizadoEm, novasEmSete, oferta, pontosIniciais }: Props) {
+export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInicial, atualizadoEm, numerosAbertura, oferta, pontosIniciais }: Props) {
   const [filtros, setFiltros] = useState<FiltrosTela>(filtrosIniciais);
   // Lista, mapa ou os dois; a página e a ordem da lista. Vão no endereço e não contam como busca.
   const [vista, setVista] = useState<Vista>(estadoInicial.vista);
@@ -454,7 +454,7 @@ export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInici
         {comBusca ? (
           <div className="max-w-[720px] pb-2 pt-3 lg:pt-4">{campo}</div>
         ) : (
-          <Abertura indicadores={indicadoresDaAbertura({ abertas: resultado.total, novasEmSete, valor: valorTotal })} aoBuscar={buscar}>
+          <Abertura indicadores={indicadoresDaAbertura(resultado.total, numerosAbertura)} aoBuscar={buscar}>
             {campo}
           </Abertura>
         )}

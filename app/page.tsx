@@ -15,7 +15,7 @@ import { buscarNoPlano } from '@/lib/servidor/buscaDoPlano';
 import { atualizadoEm, pontosDoMapa } from '@/lib/servidor/consultas';
 import { cidadesComPagina } from '@/lib/servidor/licitacoes';
 import { municipioPorIbge, orgaoPorCnpj } from '@/lib/servidor/nomes';
-import { novasEmSeteDias } from '@/lib/servidor/panorama';
+import { numerosDaAbertura } from '@/lib/servidor/panorama';
 import { contextoDaPagina } from '@/lib/servidor/registro';
 import { planoDaPagina } from '@/lib/servidor/plano';
 import { lerBuscaDaUrl, montarTela, paraUrlSearchParams, urlDaBusca } from '@/lib/urlBusca';
@@ -54,12 +54,12 @@ export default async function Inicio({ searchParams }: Props) {
   const comFiltros = Boolean(paraParametros(filtros).toString());
   const pontosIniciais = comFiltros ? pontosDoMapa(lerFiltros(paraParametros(filtros))).catch(() => null) : null;
   const doPlano = planoDaPagina(ctx);
-  const [inicial, atualizado, plano, novas] = await Promise.all([
+  const [inicial, atualizado, plano, numeros] = await Promise.all([
     buscarNoPlano(daLista, async () => (await doPlano).plano),
     atualizadoEm(),
     doPlano,
     // Só a abertura (sem busca) mostra; o número vem do cache de 1 h.
-    comFiltros ? null : novasEmSeteDias(),
+    comFiltros ? null : numerosDaAbertura(),
   ]);
   // Página sem busca: o navegador começa a baixar os pontos do mapa junto com o HTML (vêm da CDN, URL_MAPA_BRASIL).
   if (!comFiltros) preload(URL_MAPA_BRASIL, { as: 'fetch', crossOrigin: 'anonymous' });
@@ -81,7 +81,7 @@ export default async function Inicio({ searchParams }: Props) {
         agoraInicial={agora}
         atualizadoEm={atualizado}
         oferta={mostrarOferta(plano, '/')}
-        novasEmSete={novas}
+        numerosAbertura={numeros}
         pontosIniciais={pontosIniciais}
       />
       <Suspense fallback={null}>

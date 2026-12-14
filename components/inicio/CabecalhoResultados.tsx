@@ -37,7 +37,7 @@ export function CabecalhoResultados(p: Props) {
   const Titulo = p.principal ? 'h1' : 'h2';
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <div className="min-w-0 flex-1 basis-72">
+      <div className="min-w-0 flex-1 basis-[26rem]">
         <Titulo className="text-balance text-[20px] font-semibold leading-tight tracking-[-0.01em] lg:text-[24px]">{p.titulo}</Titulo>
         <p aria-live="polite" className="mt-1 flex min-h-5 flex-wrap items-center gap-x-1.5 text-sm text-ink-muted">
           {p.carregando ? (
@@ -49,7 +49,7 @@ export function CabecalhoResultados(p: Props) {
             <span key={`${p.titulo}${p.total}`} className="motion-safe:animate-entrar">
               <strong className="font-semibold tabular-nums text-ink">{numero(p.total)}</strong> {p.total === 1 ? 'edital aberto' : 'editais abertos'}
               {p.valor && p.total > 0 ? (
-                <span title="Soma dos valores estimados que os órgãos informaram"> · {p.valor} em valores estimados</span>
+                <span title="Soma dos valores estimados que os órgãos informaram"> · {p.valor} <span className="whitespace-nowrap">em valores estimados</span></span>
               ) : null}
             </span>
           )}
