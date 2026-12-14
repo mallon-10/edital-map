@@ -9,8 +9,8 @@ import { executarSync } from './sincronizar';
 
 const { url, chave } = lerSupabase();
 const cliente = criarCliente();
-/** Depois de 25 min não começa chave nova (o job do Actions é morto aos 30). */
-const prazo = Date.now() + 25 * 60 * 1000;
+/** O job do Actions é morto aos 30 min; a compra que estiver sendo lida quando o tempo acaba ainda pode levar uns 2. */
+const prazo = Date.now() + 24 * 60 * 1000;
 const resumo = new Resumo('Sincronização PNCP');
 const novidades: LinhaContratacao[] = [];
 

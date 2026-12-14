@@ -1,5 +1,5 @@
 import type { Banco, EstadoSync } from './banco';
-import { LIMITE_CATCH_UP, UF_BRASIL } from './config';
+import { LIMITE_CATCH_UP, PAGINAS_DE_RECUO, PARALELISMO, UF_BRASIL } from './config';
 import { hojeBrasilia, somarDias } from './datas';
 import { palavrasDosItens, resumirItens } from './itens';
 import {
@@ -25,7 +25,17 @@ export type Dependencias = {
   log?: (linha: string) => void;
   /** Abertas novas ou alteradas, já com os itens gravados (vão para o IndexNow no fim da rodada). */
   novidades?: (linhas: LinhaContratacao[]) => void;
+  /** O tempo desta parte da rodada acabou: para depois da página atual, guardando onde parou. */
+  esgotou?: () => boolean;
 };
+
+/** O tempo acabou no meio de um dia: não é erro, a próxima rodada continua da página guardada. */
+export class TempoEsgotado extends Error {
+  constructor(readonly pagina: number) {
+    super(`tempo da rodada acabou na página ${pagina}`);
+    this.name = 'TempoEsgotado';
+  }
+}
 
 /** Mede uma chave UF × modalidade e emite a linha de progresso ao terminar. */
 export function medirChave(prefixo: 'sync' | 'carga', chave: string, deps: Dependencias) {
@@ -74,8 +84,10 @@ export function mudou(linha: LinhaContratacao, conhecidas: Map<string, string>):
  */
 export async function sincronizarItens(compras: ChaveCompra[], deps: Dependencias): Promise<Set<string>> {
   const gravadas = new Set<string>();
-  await Promise.all(
-    compras.map(async (compra) => {
+  const fila = [...compras];
+  // Poucas por vez, para o fim do tempo valer no meio de uma página lenta (antes, 50 compras entravam na fila de uma vez).
+  const trabalhador = async () => {
+    for (let compra = fila.shift(); compra && !deps.esgotou?.(); compra = fila.shift()) {
       try {
         const brutos = await deps.cliente.listarItens(compra);
         const porNumero = new Map<number, LinhaItem>();
@@ -96,8 +108,9 @@ export async function sincronizarItens(compras: ChaveCompra[], deps: Dependencia
       } catch (erro) {
         deps.resumo.registrarAviso(`itens:${compra.id}`, mensagemDe(erro));
       }
-    }),
-  );
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(PARALELISMO, compras.length) }, trabalhador));
   return gravadas;
 }
 
@@ -120,10 +133,14 @@ export async function gravarPagina(recebidas: LinhaContratacao[], deps: Dependen
   // Ordem de gravação: quem precisa de itens entra primeiro com o timestamp anterior (ou 1970, se for nova).
   // Se o processo cair antes de os itens gravarem, a próxima rodada ainda vê a compra como alterada
   // e busca os itens de novo; o timestamp real só vale depois que os itens entram.
-  await deps.banco.upsertContratacoes(
+  const recusadas = await deps.banco.upsertContratacoes(
     linhas.map((l) => (precisamItens.has(l.id) ? { ...l, atualizada_pncp_em: conhecidas.get(l.id) ?? EPOCA } : l)),
   );
-  deps.resumo.contarContratacoes(linhas.length);
+  for (const { id, motivo } of recusadas) {
+    deps.resumo.contarInvalido(id, motivo);
+    precisamItens.delete(id);
+  }
+  deps.resumo.contarContratacoes(linhas.length - recusadas.length);
   if (precisamItens.size === 0) return;
   const comItens = await sincronizarItens(linhas.filter((l) => precisamItens.has(l.id)).map(chaveDaLinha), deps);
   const definitivas = linhas.filter((l) => comItens.has(l.id));
@@ -137,6 +154,7 @@ export async function processarPaginas(paginas: AsyncIterable<PaginaContratacoes
   for await (const pagina of paginas) {
     deps.resumo.contarPagina();
     await gravarPagina(processarRegistros(pagina.registros, deps.resumo), deps);
+    if (pagina.pagina < pagina.totalPaginas && deps.esgotou?.()) throw new TempoEsgotado(pagina.pagina);
   }
 }
 
@@ -144,8 +162,9 @@ export function processarJanela(
   endpoint: 'publicacao' | 'atualizacao',
   filtro: FiltroContratacoes,
   deps: Dependencias,
+  paginaInicial = 1,
 ): Promise<void> {
-  return processarPaginas(deps.cliente.paginarContratacoes(endpoint, filtro), deps);
+  return processarPaginas(deps.cliente.paginarContratacoes(endpoint, filtro, paginaInicial), deps);
 }
 
 export function chaveEstado(uf: string, modalidade: number): string {
@@ -180,12 +199,32 @@ export function inicioDaJanela(ultimaData: string | null | undefined, agora: Dat
   return base < limite ? base : limite;
 }
 
-export async function sincronizarChave(uf: string, modalidade: number, deps: Dependencias): Promise<boolean> {
+/** Onde a leitura de um dia parou (linha própria em sync_estado: a data é o dia; `erro` guarda a página). */
+export function chaveParada(uf: string, modalidade: number): string {
+  return `parada:${uf}:${modalidade}`;
+}
+
+const paginaDaParada = (e: EstadoSync | null, dia: string): number =>
+  e?.status === 'parcial' && e.ultima_data === dia ? Math.max(1, Number(/^pagina=(\d+)$/.exec(e.erro ?? '')?.[1] ?? 1) - PAGINAS_DE_RECUO) : 1;
+
+/**
+ * Lê a modalidade um dia por vez, do mais antigo para hoje, e guarda o avanço a cada dia: uma rodada que falha ou estoura o
+ * tempo não refaz o que já leu. Antes a janela inteira valia como uma coisa só e, com alguns dias de atraso, nunca terminava
+ * (a sincronização ficou parada de 30/11 a 14/12/2026). Um dia passado que para no meio recomeça poucas páginas antes
+ * (compras alteradas depois mudam de dia e puxam as outras para trás); o dia de hoje, que ainda muda, recomeça do zero.
+ * Devolve 'ok' (em dia), 'parcial' (o tempo acabou) ou 'erro'.
+ */
+export async function sincronizarChave(uf: string, modalidade: number, deps: Dependencias): Promise<'ok' | 'parcial' | 'erro'> {
   const chave = chaveEstado(uf, modalidade);
+  const parada = chaveParada(uf, modalidade);
   const concluir = medirChave('sync', chave, deps);
   const hoje = hojeBrasilia(deps.agora());
-  let inicio = somarDias(hoje, -1);
+  let dia = somarDias(hoje, -1);
   let estadoLido = false;
+  let ultimaBoa: string | null = null;
+  const gravar = (status: 'ok' | 'parcial' | 'erro', ultima_data: string, erro: string | null) =>
+    // `ultima_execucao` só anda quando a modalidade fica em dia: é dela que sai o "atualizado há…" do site.
+    deps.banco.gravarEstado({ chave, ultima_data, ultima_execucao: status === 'ok' ? deps.agora().toISOString() : ultimaBoa, status, erro });
   try {
     const estado = await deps.banco.lerEstado(chave);
     const ultima = estado
@@ -193,41 +232,43 @@ export async function sincronizarChave(uf: string, modalidade: number, deps: Dep
       : uf === UF_BRASIL
         ? dataHerdada(await deps.banco.estadosDaModalidade(modalidade), modalidade)
         : null;
+    ultimaBoa = estado?.ultima_execucao ?? null;
     estadoLido = true;
-    inicio = inicioDaJanela(ultima, deps.agora());
-    await processarJanela('atualizacao', { uf, modalidade, dataInicial: inicio, dataFinal: hoje }, deps);
-    await deps.banco.gravarEstado({
-      chave,
-      ultima_data: hoje,
-      ultima_execucao: deps.agora().toISOString(),
-      status: 'ok',
-      erro: null,
-    });
+    dia = inicioDaJanela(ultima, deps.agora());
+    while (dia <= hoje) {
+      const inicial = dia < hoje ? paginaDaParada(await deps.banco.lerEstado(parada), dia) : 1;
+      await processarJanela('atualizacao', { uf, modalidade, dataInicial: dia, dataFinal: dia }, deps, inicial);
+      if (dia === hoje) break;
+      dia = somarDias(dia, 1);
+      await gravar('parcial', dia, null);
+      if (deps.esgotou?.()) throw new TempoEsgotado(0);
+    }
+    await gravar('ok', hoje, null);
     concluir();
-    return true;
+    return 'ok';
   } catch (erro) {
     const mensagem = mensagemDe(erro);
-    deps.resumo.registrarErro(chave, mensagem);
+    const semTempo = erro instanceof TempoEsgotado;
+    if (semTempo) deps.resumo.registrarAviso(chave, `${mensagem} (dia ${dia}); a próxima rodada continua`);
+    else deps.resumo.registrarErro(chave, mensagem);
     concluir(mensagem);
     // Sem ter lido o estado, não sabemos a última data boa: não sobrescrever.
     if (estadoLido) {
-      await deps.banco
-        .gravarEstado({
-          chave,
-          ultima_data: inicio,
-          ultima_execucao: deps.agora().toISOString(),
-          status: 'erro',
-          erro: mensagem.slice(0, 1000),
-        })
-        .catch(() => undefined);
+      await gravar(semTempo ? 'parcial' : 'erro', dia, semTempo ? null : mensagem.slice(0, 1000)).catch(() => undefined);
+      if (semTempo && erro.pagina > 0 && dia < hoje) {
+        await deps.banco
+          .gravarEstado({ chave: parada, ultima_data: dia, ultima_execucao: deps.agora().toISOString(), status: 'parcial', erro: `pagina=${erro.pagina}` })
+          .catch(() => undefined);
+      }
     }
-    return false;
+    return semTempo ? 'parcial' : 'erro';
   }
 }
 
 /**
- * Roda todas as chaves e o catch-up de itens. `prazo` é um instante (ms): depois dele não começa
- * chave nova nem catch-up; as chaves puladas não gravam estado e a próxima rodada as pega.
+ * Roda todas as chaves e o catch-up de itens. `prazo` é um instante (ms): o tempo que resta é dividido entre as chaves que
+ * faltam, para uma modalidade grande ou lenta não deixar as outras sem rodar; sobrando tempo, as que pararam no meio
+ * continuam. Chaves puladas não gravam estado e a próxima rodada as pega.
  */
 export async function executarSync(
   deps: Dependencias,
@@ -235,19 +276,28 @@ export async function executarSync(
   modalidades: readonly number[],
   prazo?: number,
 ): Promise<void> {
-  const passouDoPrazo = () => prazo !== undefined && deps.agora().getTime() >= prazo;
-  const puladas: string[] = [];
-  for (const uf of ufs) {
-    for (const modalidade of modalidades) {
-      if (passouDoPrazo()) puladas.push(chaveEstado(uf, modalidade));
-      else await sincronizarChave(uf, modalidade, deps);
+  const agora = () => deps.agora().getTime();
+  const passouDoPrazo = () => prazo !== undefined && agora() >= prazo;
+  const naoIniciadas: string[] = [];
+  let fila = ufs.flatMap((uf) => modalidades.map((modalidade) => ({ uf, modalidade })));
+  for (let volta = 1; fila.length > 0 && !(volta > 1 && passouDoPrazo()); volta++) {
+    const incompletas: typeof fila = [];
+    for (const [i, { uf, modalidade }] of fila.entries()) {
+      if (passouDoPrazo()) {
+        if (volta === 1) naoIniciadas.push(chaveEstado(uf, modalidade));
+        continue;
+      }
+      const fimDaChave = prazo === undefined ? Infinity : agora() + (prazo - agora()) / (fila.length - i);
+      const resultado = await sincronizarChave(uf, modalidade, { ...deps, esgotou: () => agora() >= fimDaChave });
+      if (resultado === 'parcial') incompletas.push({ uf, modalidade });
     }
+    fila = incompletas;
   }
-  if (puladas.length > 0) deps.resumo.registrarAviso('prazo da rodada', `chaves não iniciadas: ${puladas.join(', ')}`);
+  if (naoIniciadas.length > 0) deps.resumo.registrarAviso('prazo da rodada', `chaves não iniciadas: ${naoIniciadas.join(', ')}`);
   if (passouDoPrazo()) return;
   try {
     const pendentes = await deps.banco.abertasSemItens(LIMITE_CATCH_UP);
-    await sincronizarItens(pendentes, deps);
+    await sincronizarItens(pendentes, { ...deps, esgotou: passouDoPrazo });
     deps.log?.(`[sync] catch-up de itens · ${pendentes.length} compras`);
   } catch (erro) {
     deps.resumo.registrarAviso('catch-up de itens', mensagemDe(erro));

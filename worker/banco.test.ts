@@ -84,3 +84,17 @@ describe('removerContratacoes e estadosDaModalidade', () => {
     ]);
   });
 });
+
+describe('upsertContratacoes · registro recusado', () => {
+  const linha = (id: string) => ({ id }) as unknown as import('./mapear').LinhaContratacao;
+  const sbQueRecusa = (ruins: string[]) => {
+    const upsert = async (linhas: Array<{ id: string }>) => ({ error: linhas.some((l) => ruins.includes(l.id)) ? { message: 'data fora da faixa' } : null });
+    return { from: () => ({ upsert }) } as unknown as SupabaseClient;
+  };
+  it('uma linha ruim não derruba o lote: as outras entram e ela volta como recusada', async () => {
+    expect(await criarBanco(sbQueRecusa(['B'])).upsertContratacoes(['A', 'B', 'C'].map(linha))).toEqual([{ id: 'B', motivo: 'data fora da faixa' }]);
+  });
+  it('todas recusadas: o problema é o banco, vira exceção', async () => {
+    await expect(criarBanco(sbQueRecusa(['A', 'B'])).upsertContratacoes(['A', 'B'].map(linha))).rejects.toThrow('gravar contratacoes');
+  });
+});

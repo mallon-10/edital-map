@@ -192,16 +192,17 @@ export function criarCliente(opcoes: OpcoesCliente = {}) {
   function paginarContratacoes(
     endpoint: 'publicacao' | 'atualizacao',
     filtro: FiltroContratacoes,
+    paginaInicial = 1,
   ): AsyncGenerator<PaginaContratacoes> {
-    return paginar((pagina) => urlContratacoes(endpoint, filtro, pagina, PAGINA_CONTRATACOES));
+    return paginar((pagina) => urlContratacoes(endpoint, filtro, pagina, PAGINA_CONTRATACOES), paginaInicial);
   }
 
   function paginarPropostas(filtro: FiltroPropostas): AsyncGenerator<PaginaContratacoes> {
     return paginar((pagina) => urlPropostas(filtro, pagina, PAGINA_CONTRATACOES));
   }
 
-  async function* paginar(montarUrl: (pagina: number) => string): AsyncGenerator<PaginaContratacoes> {
-    for (let pagina = 1; ; pagina++) {
+  async function* paginar(montarUrl: (pagina: number) => string, paginaInicial = 1): AsyncGenerator<PaginaContratacoes> {
+    for (let pagina = paginaInicial; ; pagina++) {
       const resp = await getJson<RespostaContratacoes>(montarUrl(pagina));
       const registros = resp?.data ?? [];
       if (registros.length === 0) return;

@@ -204,7 +204,7 @@ describe('chave nacional (BR)', () => {
     await banco.gravarEstado(estado('atualizacao:PR:6', '2026-10-11'));
     await banco.gravarEstado(estado('atualizacao:PR:8', '2026-10-01'));
     const cliente = clienteFalso();
-    expect(await sincronizarChave('BR', 6, montarDeps(banco, cliente))).toBe(true);
+    expect(await sincronizarChave('BR', 6, montarDeps(banco, cliente))).toBe('ok');
     expect(cliente.chamadas).toEqual([
       { endpoint: 'atualizacao', filtro: { uf: 'BR', modalidade: 6, dataInicial: '2026-10-11', dataFinal: '2026-10-14' } },
     ]);
@@ -305,9 +305,10 @@ describe('sincronizarChave', () => {
     const banco = new BancoFalso();
     const cliente = clienteFalso({ paginas: () => [[contratacaoBruta({ sequencial: 1 })]] });
     const deps = montarDeps(banco, cliente);
-    expect(await sincronizarChave('SC', 6, deps)).toBe(true);
+    expect(await sincronizarChave('SC', 6, deps)).toBe('ok');
     expect(cliente.chamadas).toEqual([
-      { endpoint: 'atualizacao', filtro: { uf: 'SC', modalidade: 6, dataInicial: '2026-10-13', dataFinal: '2026-10-14' } },
+      { endpoint: 'atualizacao', filtro: { uf: 'SC', modalidade: 6, dataInicial: '2026-10-13', dataFinal: '2026-10-13' } },
+      { endpoint: 'atualizacao', filtro: { uf: 'SC', modalidade: 6, dataInicial: '2026-10-14', dataFinal: '2026-10-14' } },
     ]);
     expect(banco.estados.get('atualizacao:SC:6')).toEqual({
       chave: 'atualizacao:SC:6',
@@ -324,7 +325,7 @@ describe('sincronizarChave', () => {
     const deps = { ...montarDeps(new BancoFalso(), cliente), log: (l: string) => linhas.push(l) };
     await sincronizarChave('SC', 6, deps);
     expect(linhas).toHaveLength(1);
-    expect(linhas[0].startsWith('[sync] atualizacao:SC:6 ok · 1 páginas · ')).toBe(true);
+    expect(linhas[0].startsWith('[sync] atualizacao:SC:6 ok · 2 páginas · ')).toBe(true);
   });
   it('loga a linha de erro com a mensagem', async () => {
     const linhas: string[] = [];
@@ -364,9 +365,52 @@ describe('sincronizarChave', () => {
         },
       }),
     );
-    expect(await sincronizarChave('SC', 6, deps)).toBe(false);
+    expect(await sincronizarChave('SC', 6, deps)).toBe('erro');
     expect(deps.resumo.erros).toEqual([{ chave: 'atualizacao:SC:6', mensagem: 'Falhou 4 vezes' }]);
     expect(banco.estados.get('atualizacao:SC:6')).toMatchObject({ ultima_data: '2026-10-09', status: 'erro', erro: 'Falhou 4 vezes' });
+  });
+});
+
+describe('sincronizarChave · avanço guardado', () => {
+  const estado = (ultima_data: string, ultima_execucao: string | null = '2026-10-10T12:00:00.000Z') =>
+    ({ chave: 'atualizacao:SC:6', ultima_data, ultima_execucao, status: 'ok', erro: null });
+
+  it('falha no terceiro dia: os dois primeiros ficam valendo e a última atualização boa não muda', async () => {
+    const banco = new BancoFalso();
+    await banco.gravarEstado(estado('2026-10-10'));
+    const cliente = clienteFalso({
+      paginas: (_e, f) => {
+        if (f.dataInicial === '2026-10-12') throw new Error('PNCP fora');
+        return [[]];
+      },
+    });
+    expect(await sincronizarChave('SC', 6, montarDeps(banco, cliente))).toBe('erro');
+    expect(banco.estados.get('atualizacao:SC:6')).toMatchObject({ ultima_data: '2026-10-12', status: 'erro', ultima_execucao: '2026-10-10T12:00:00.000Z' });
+  });
+
+  it('o tempo acaba no meio de um dia passado: guarda a página e a próxima rodada recomeça duas antes', async () => {
+    const banco = new BancoFalso();
+    await banco.gravarEstado(estado('2026-10-12'));
+    const dez = Array.from({ length: 10 }, () => []);
+    const deps = montarDeps(banco, clienteFalso({ paginas: () => dez }));
+    expect(await sincronizarChave('SC', 6, { ...deps, esgotou: () => deps.resumo.paginas >= 6 })).toBe('parcial');
+    expect(deps.resumo.erros).toEqual([]);
+    expect(banco.estados.get('atualizacao:SC:6')).toMatchObject({ ultima_data: '2026-10-12', status: 'parcial' });
+
+    const depois = clienteFalso({ paginas: () => dez });
+    expect(await sincronizarChave('SC', 6, montarDeps(banco, depois))).toBe('ok');
+    // Dia 12 da página 4; os dias 13 e 14, do começo.
+    expect(depois.paginasIniciais).toEqual([4, 1, 1]);
+  });
+
+  it('registro que o banco recusa conta como inválido e não derruba a modalidade', async () => {
+    const banco = new BancoFalso();
+    banco.recusar.add(idDe(1));
+    const cliente = clienteFalso({ paginas: () => [[contratacaoBruta({ sequencial: 1 }), contratacaoBruta({ sequencial: 2 })]] });
+    const deps = montarDeps(banco, cliente);
+    expect(await sincronizarChave('SC', 6, deps)).toBe('ok');
+    expect([...banco.contratacoes.keys()]).toEqual([idDe(2)]);
+    expect(deps.resumo.invalidos[0]).toEqual({ id: idDe(1), motivo: 'recusada' });
   });
 });
 
@@ -376,8 +420,27 @@ describe('executarSync', () => {
     await banco.upsertContratacoes([linha({ sequencial: 7 })]); // aberta, sem itens
     const cliente = clienteFalso();
     await executarSync(montarDeps(banco, cliente), ['SC', 'PR'], [6, 8]);
-    expect(cliente.chamadas.map((c) => `${c.filtro.uf}:${c.filtro.modalidade}`)).toEqual(['SC:6', 'SC:8', 'PR:6', 'PR:8']);
+    expect([...new Set(cliente.chamadas.map((c) => `${c.filtro.uf}:${c.filtro.modalidade}`))]).toEqual(['SC:6', 'SC:8', 'PR:6', 'PR:8']);
     expect(cliente.itensPedidos).toEqual([idDe(7)]);
+  });
+  it('modalidade lenta usa só a parte dela do tempo: as outras rodam, e o que sobrar continua', async () => {
+    const banco = new BancoFalso();
+    let agora = AGORA.getTime();
+    const cliente = clienteFalso({
+      paginas: (_e, f) => {
+        agora += (f.modalidade === 6 ? 12 : 1) * 60 * 1000; // a modalidade 6 leva 12 min por dia lido
+        return [[]];
+      },
+    });
+    await banco.gravarEstado({ chave: 'atualizacao:BR:6', ultima_data: '2026-10-08', ultima_execucao: null, status: 'ok', erro: null });
+    const deps = { ...montarDeps(banco, cliente), agora: () => new Date(agora) };
+    await executarSync(deps, ['BR'], [6, 8, 4], AGORA.getTime() + 40 * 60 * 1000);
+    const ordem = cliente.chamadas.map((c) => c.filtro.modalidade);
+    expect(ordem.slice(0, 3)).toEqual([6, 6, 8]);
+    expect(ordem.lastIndexOf(6)).toBeGreaterThan(ordem.lastIndexOf(4));
+    expect(banco.estados.get('atualizacao:BR:8')?.status).toBe('ok');
+    expect(banco.estados.get('atualizacao:BR:4')?.status).toBe('ok');
+    expect(banco.estados.get('atualizacao:BR:6')?.ultima_data).toBe('2026-10-11');
   });
   it('depois do prazo não começa novas chaves nem faz o catch-up, e avisa quais ficaram', async () => {
     const banco = new BancoFalso();
@@ -385,16 +448,14 @@ describe('executarSync', () => {
     let agora = AGORA.getTime();
     const cliente = clienteFalso({
       paginas: () => {
-        agora += 15 * 60 * 1000; // cada chave leva 15 min
+        agora += 30 * 60 * 1000;
         return [[]];
       },
     });
     const deps = { ...montarDeps(banco, cliente), agora: () => new Date(agora) };
     await executarSync(deps, ['SC', 'PR'], [6, 8], AGORA.getTime() + 20 * 60 * 1000);
-    expect(cliente.chamadas.map((c) => `${c.filtro.uf}:${c.filtro.modalidade}`)).toEqual(['SC:6', 'SC:8']);
-    expect(deps.resumo.avisos).toEqual([
-      { chave: 'prazo da rodada', mensagem: 'chaves não iniciadas: atualizacao:PR:6, atualizacao:PR:8' },
-    ]);
+    expect(cliente.chamadas.map((c) => `${c.filtro.uf}:${c.filtro.modalidade}`)).toEqual(['SC:6']);
+    expect(deps.resumo.avisos.at(-1)).toEqual({ chave: 'prazo da rodada', mensagem: 'chaves não iniciadas: atualizacao:SC:8, atualizacao:PR:6, atualizacao:PR:8' });
     expect(cliente.itensPedidos).toEqual([]);
     expect(banco.estados.has('atualizacao:PR:6')).toBe(false);
   });
@@ -402,7 +463,7 @@ describe('executarSync', () => {
     const cliente = clienteFalso();
     const deps = montarDeps(new BancoFalso(), cliente);
     await executarSync(deps, ['SC'], [6, 8]);
-    expect(cliente.chamadas).toHaveLength(2);
+    expect(cliente.chamadas).toHaveLength(4);
     expect(deps.resumo.avisos).toEqual([]);
   });
   it('loga o catch-up de itens com o número de compras', async () => {

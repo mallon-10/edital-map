@@ -11,10 +11,13 @@ export type EstadoSync = {
   erro: string | null;
 };
 
+export type LinhaRecusada = { id: string; motivo: string };
+
 export type LinhaMunicipio = { codigo_ibge: string; nome: string; uf: string; lat: number; lng: number };
 
 export interface Banco {
-  upsertContratacoes(linhas: LinhaContratacao[]): Promise<void>;
+  /** Grava em lotes; se o banco recusar um lote, grava linha a linha e devolve as recusadas (uma só não derruba as outras). */
+  upsertContratacoes(linhas: LinhaContratacao[]): Promise<LinhaRecusada[]>;
   /** Apaga contratações (as que saíram da retenção depois de gravadas). */
   removerContratacoes(ids: string[]): Promise<void>;
   /** Palavras de todas as descrições + resumo dos itens de uma compra (função SQL gravar_resumo_itens; o texto não é guardado). */
@@ -50,10 +53,20 @@ export function criarSupabase(url: string, chave: string): SupabaseClient {
 export function criarBanco(sb: SupabaseClient, agora: () => Date = () => new Date()): BancoSupabase {
   return {
     async upsertContratacoes(linhas) {
+      const recusadas: LinhaRecusada[] = [];
       for (const lote of emLotes(linhas, LOTE_BANCO)) {
         const { error } = await sb.from('contratacoes').upsert(lote, { onConflict: 'id' });
-        falhar('gravar contratacoes', error);
+        if (!error) continue;
+        const doLote: LinhaRecusada[] = [];
+        for (const linha of lote) {
+          const { error: daLinha } = await sb.from('contratacoes').upsert([linha], { onConflict: 'id' });
+          if (daLinha) doLote.push({ id: linha.id, motivo: daLinha.message });
+        }
+        // Todas recusadas: o problema é o banco (fora do ar, permissão), não o registro.
+        if (doLote.length === lote.length) falhar('gravar contratacoes', error);
+        recusadas.push(...doLote);
       }
+      return recusadas;
     },
 
     async removerContratacoes(ids) {

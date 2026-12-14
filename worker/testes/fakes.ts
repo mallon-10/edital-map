@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { Banco, EstadoSync } from '../banco';
+import type { Banco, EstadoSync, LinhaRecusada } from '../banco';
 import type { ResumoItensBanco } from '../itens';
 import type { ChaveCompra, LinhaContratacao } from '../mapear';
 import type { FiltroContratacoes, FiltroPropostas, PaginaContratacoes } from '../pncp/cliente';
@@ -45,8 +45,12 @@ export class BancoFalso implements Banco {
   estados = new Map<string, EstadoSync>();
   removidas: string[] = [];
 
-  async upsertContratacoes(linhas: LinhaContratacao[]): Promise<void> {
-    for (const l of linhas) this.contratacoes.set(l.id, l);
+  /** Ids que o "banco" recusa gravar (registro ruim). */
+  recusar = new Set<string>();
+
+  async upsertContratacoes(linhas: LinhaContratacao[]): Promise<LinhaRecusada[]> {
+    for (const l of linhas) if (!this.recusar.has(l.id)) this.contratacoes.set(l.id, l);
+    return linhas.filter((l) => this.recusar.has(l.id)).map((l) => ({ id: l.id, motivo: 'recusada' }));
   }
   async removerContratacoes(ids: string[]): Promise<void> {
     for (const id of ids) {
@@ -102,17 +106,20 @@ export function clienteFalso(
   } = {},
 ) {
   const chamadas: Array<{ endpoint: Endpoint; filtro: FiltroContratacoes }> = [];
+  const paginasIniciais: number[] = [];
   const propostasPedidas: FiltroPropostas[] = [];
   const itensPedidos: string[] = [];
   const emPaginas = (paginas: unknown[][]): PaginaContratacoes[] =>
     paginas.map((registros, i) => ({ pagina: i + 1, totalPaginas: paginas.length, totalRegistros: paginas.flat().length, registros }));
   return {
     chamadas,
+    paginasIniciais,
     propostasPedidas,
     itensPedidos,
-    async *paginarContratacoes(endpoint: Endpoint, filtro: FiltroContratacoes): AsyncGenerator<PaginaContratacoes> {
+    async *paginarContratacoes(endpoint: Endpoint, filtro: FiltroContratacoes, paginaInicial = 1): AsyncGenerator<PaginaContratacoes> {
       chamadas.push({ endpoint, filtro });
-      yield* emPaginas(opcoes.paginas?.(endpoint, filtro) ?? []);
+      paginasIniciais.push(paginaInicial);
+      yield* emPaginas(opcoes.paginas?.(endpoint, filtro) ?? []).slice(paginaInicial - 1);
     },
     async *paginarPropostas(filtro: FiltroPropostas): AsyncGenerator<PaginaContratacoes> {
       propostasPedidas.push(filtro);

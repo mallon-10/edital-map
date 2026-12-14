@@ -13,6 +13,9 @@ describe('deBrasilia', () => {
     expect(deBrasilia(undefined)).toBeNull();
     expect(deBrasilia('  ')).toBeNull();
   });
+  it('"31/12/9999" (sem data final no PNCP) não passa do ano 9999 em UTC', () => {
+    expect(deBrasilia('9999-12-31T23:59:00')).toBe('9999-12-31T23:59:59.000Z');
+  });
   it('recusa data inválida', () => {
     expect(() => deBrasilia('abc')).toThrow();
   });

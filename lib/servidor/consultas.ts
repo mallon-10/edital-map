@@ -1,4 +1,5 @@
 import 'server-only';
+import { dadosCompletosAte, type EstadoDaModalidade } from '../atualizacao';
 import { criarCache } from '../cache';
 import { MAX_EXPORTACAO } from '../csv';
 import { chaveFiltros, limiteDeValor, ordemEfetiva, POR_PAGINA } from '../filtros';
@@ -171,17 +172,15 @@ export function resumoItens(id: string): Promise<ResumoItens> {
   });
 }
 
+/** Desde quando os dados estão completos (a modalidade mais atrasada manda; lib/atualizacao.ts). */
 export function atualizadoEm(): Promise<string | null> {
   return cache('atualizado', async () => {
     const { data, error } = await supabaseServidor()
       .from('sync_estado')
-      .select('ultima_execucao')
-      .eq('status', 'ok')
-      .order('ultima_execucao', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .select('ultima_data, ultima_execucao, status')
+      .like('chave', 'atualizacao:BR:%');
     if (error) throw new Error(`sync_estado: ${error.message}`);
-    return texto(data?.ultima_execucao);
+    return dadosCompletosAte((data ?? []) as EstadoDaModalidade[]);
   });
 }
 

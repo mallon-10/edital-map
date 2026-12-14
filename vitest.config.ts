@@ -6,5 +6,7 @@ export default defineConfig({
   test: {
     include: ['worker/**/*.test.ts', 'lib/**/*.test.ts', 'scripts/**/*.test.ts', 'app/**/*.test.ts', 'proxy.test.ts'],
     environment: 'node',
+    // Os testes que varrem os arquivos do projeto passam de 5 s num disco ocupado.
+    testTimeout: 30_000,
   },
 });
