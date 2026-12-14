@@ -205,9 +205,10 @@ describe('chave nacional (BR)', () => {
     await banco.gravarEstado(estado('atualizacao:PR:8', '2026-10-01'));
     const cliente = clienteFalso();
     expect(await sincronizarChave('BR', 6, montarDeps(banco, cliente))).toBe('ok');
-    expect(cliente.chamadas).toEqual([
-      { endpoint: 'atualizacao', filtro: { uf: 'BR', modalidade: 6, dataInicial: '2026-10-11', dataFinal: '2026-10-14' } },
-    ]);
+    // Um dia por vez, para guardar o avanço a cada dia lido.
+    expect(cliente.chamadas).toEqual(
+      ['2026-10-11', '2026-10-12', '2026-10-13', '2026-10-14'].map((dia) => ({ endpoint: 'atualizacao', filtro: { uf: 'BR', modalidade: 6, dataInicial: dia, dataFinal: dia } })),
+    );
     expect(banco.estados.get('atualizacao:BR:6')).toMatchObject({ ultima_data: '2026-10-14', status: 'ok' });
   });
   it('chave BR que já existe não olha as chaves por UF', async () => {

@@ -1,7 +1,7 @@
 // Limpeza dos textos que vêm do PNCP (objeto, itens, informações complementares) para leitura.
 // Só reorganiza o que veio: não inventa nem remove informação (a não ser espaços, prefixo de sistema e códigos que viram etiqueta).
 
-const SIGLAS = new Set([
+export const SIGLAS = new Set([
   'ABNT', 'NBR', 'CRAS', 'CREAS', 'CAPS', 'UBS', 'UPA', 'SUS', 'ME', 'EPP', 'MEI', 'CNPJ', 'CPF', 'ART', 'RRT',
   'EPI', 'LED', 'PVC', 'GLP', 'ISO', 'INMETRO', 'ANVISA', 'CATMAT', 'CATSER', 'PCD', 'DML', 'PNCP', 'SRP', 'TI',
   'USB', 'HDMI', 'LCD', 'GPS', 'SAMU', 'UTI', 'APAE', 'CMEI', 'EMEF', 'EMEI', 'ESF', 'IPTU', 'ICMS', 'ISS', 'INSS',
@@ -147,7 +147,7 @@ const EMPRESA = String.raw`^(?:(?:contratação(?:\s+integrada)?\s+de\s+)?(?:uma
 const CREDENCIADOS = String.raw`(?:pessoas?|empresas?|interessad[oa]s|prestadores|entidades|instituições)(?:\s+(?:físicas?|jurídicas?)(?:\s+(?:e|ou|e\s*\/\s*ou)\s+(?:físicas?|jurídicas?))?)?(?:,?\s+(?:especializad[oa]s?|interessad[oa]s?))?`;
 
 /** Aberturas burocráticas; o tipo diz o que a abertura informava. Aplicadas em sequência até nada mudar. */
-const ABERTURAS: Array<[RegExp, TipoObjeto | null]> = [
+const ABERTURAS: Abertura[] = [
   [/^republicação\s*[-–:]\s*/iu, null],
   [/^edital\s+de\s+credenciamento\s*(?:n[º°o]?\.?\s*)?\d[\d./-]*\s*[-–:]\s*/iu, 'Credenciamento'],
   // Rótulo do documento com número no começo ("PROC ADM 1078/2026 -", "EDITAL DE CREDENCIAMENTO Nº 007/2026 -", "Ofício n°020/2026 -").
@@ -187,13 +187,13 @@ const ABERTURAS: Array<[RegExp, TipoObjeto | null]> = [
 ];
 
 /** Começos que indicam obra mesmo quando a abertura dizia "contratação de empresa". */
-const OBRA = /^(?:construção|pavimentação|recapeamento|reforma|ampliação|implantação|drenagem|execução\s+da\s+obra)\b/iu;
+export const OBRA = /^(?:construção|pavimentação|recapeamento|reforma|ampliação|implantação|drenagem|execução\s+da\s+obra)\b/iu;
 
 /** Resultados genéricos demais: voltam ao título normal. */
 const GENERICO = /^(?:registro\s+de\s+preços?|registrar\s+preços|contratação|aquisição|serviços?|credenciamento)\b.{0,12}$/iu;
 
 /** Finais que só dizem para quem é, onde fica ou remetem a outro documento. */
-const CAUDA = new RegExp(
+export const CAUDA = new RegExp(
   String.raw`(?:(?<=[\p{Ll}\d)]{2})\.\s+(?=\p{Lu})|;\s+|,\s*complementar\s+(?:ao|à|a)(?!\p{L})|(?:,\s*|\s+)(?:para\s+(?:atender|suprir|uso|utilização|atendimento)|(?:tudo\s+)?conforme|de\s+acordo\s+com|visando|objetivando|a\s+fim\s+de|com\s+a\s+finalidade|que\s+serão|em\s+atendimento|atendendo|pelo\s+(?:período|prazo)|durante\s+o|no\s+âmbito|junto\s+(?:a|ao|à)|compreendendo|contemplando|incluindo|bem\s+como|mediante|localizad[oa]s?|situad[oa]s?|no\s+município|de\s+forma\s+(?:complementar|integral)|a\s+serem\s|que\s+ser|decorrente\s|\(origem:|destinad[oa]s?\s+(?:a|à|ao|aos|às)\s|aos\s+(?:beneficiários|usuários|servidores|alunos|munícipes|pacientes)|(?:na|no|nas|nos|para\s+(?:a|o|as|os))\s+(?:rede|secretarias?|prefeitura|município|fundo|câmara|departamento|unidades?|escolas?)\b))`,
   'iu',
 );
@@ -208,14 +208,16 @@ const NUMEROS = 'um|uma|dois|duas|três|quatro|cinco|seis|sete|oito|nove|dez|onz
 /** "17 dezessete" / "17 (dezessete)" → "17". */
 const EXTENSO = new RegExp(`(\\d+)\\s*\\(?\\s*(?:(?:${NUMEROS})(?:\\s+|(?=\\)))){1,6}\\)?`, 'giu');
 
-/** Assunto do edital em poucas palavras ("Segurança privada"), com o tipo que a abertura burocrática informava. */
-export function assunto(objeto: string): Assunto {
-  const original = tituloCurto(objeto).titulo;
+export type Abertura = [RegExp, TipoObjeto | null];
+
+/** Objeto sem a abertura burocrática e sem números de processo, com o tipo que a abertura informava. `extras`: mais aberturas. */
+export function semAbertura(objeto: string, extras: readonly Abertura[] = []): { texto: string; tipo: TipoObjeto | null } {
   let t = comAcentos(textoLimpo(objeto));
   let tipo: TipoObjeto | null = null;
+  const aberturas = extras.length ? [...extras, ...ABERTURAS] : ABERTURAS;
   for (let mudou = true, voltas = 0; mudou && voltas < 8; voltas++) {
     mudou = false;
-    for (const [re, tipoDaAbertura] of ABERTURAS) {
+    for (const [re, tipoDaAbertura] of aberturas) {
       const m = re.exec(t);
       if (m && m[0].length > 0 && m[0].length < t.length) {
         t = t.slice(m[0].length);
@@ -237,6 +239,13 @@ export function assunto(objeto: string): Assunto {
     .replace(/\s{2,}/g, ' ')
     .replace(/\s+([,;.])/g, '$1')
     .replace(/^[\s\-–:;,.]+/, '');
+  return { texto: t, tipo };
+}
+
+/** Assunto do edital em poucas palavras ("Segurança privada"), com o tipo que a abertura burocrática informava. */
+export function assunto(objeto: string): Assunto {
+  const original = tituloCurto(objeto).titulo;
+  let { texto: t, tipo } = semAbertura(objeto);
   const cauda = CAUDA.exec(t);
   // "destinado a…" às vezes é o que diz o assunto ("barracão destinado à compostagem"): só corta se sobrar bastante.
   const minimo = cauda && /destinad/i.test(cauda[0]) ? 30 : 12;
