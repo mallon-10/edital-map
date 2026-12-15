@@ -232,7 +232,7 @@ export function PainelCnpj({ r, aoVer }: Props) {
         )}
         {q ? (
           <ChamadaPro href={hrefAlertaDaBusca(filtros)} origem="cnpj" segmento={q} resultados={estado.tipo === 'pronto' ? estado.d.total : null} className={BOTAO_NEUTRO}>
-            Monitorar novas oportunidades para minha empresa
+            Monitore novas oportunidades para sua empresa
           </ChamadaPro>
         ) : null}
       </div>
