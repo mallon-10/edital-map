@@ -20,18 +20,18 @@ export function ChamadaFinal({ pagamento, atual }: EstadoPlanos) {
   return (
     <section
       aria-labelledby="chamada-final"
-      className="flex flex-col gap-5 rounded-lg bg-raised px-5 py-6 md:px-10 md:py-9 lg:flex-row lg:items-center lg:justify-between lg:rounded-lg lg:p-10"
+      className="flex flex-col gap-6 rounded-lg bg-ink px-6 py-8 text-surface shadow-flutua md:px-10 md:py-10 lg:flex-row lg:items-center lg:justify-between lg:p-12"
     >
       <div className="flex items-center gap-5">
-        <span aria-hidden="true" className="hidden size-[76px] shrink-0 items-center justify-center rounded-full bg-pin-soft shadow-[inset_0_0_0_3px_#ffffff,0_0_0_2px_#ffe3d6] md:flex">
+        <span aria-hidden="true" className="hidden size-[76px] shrink-0 items-center justify-center rounded-full bg-pin-soft shadow-[0_0_0_6px_rgba(255,90,31,0.18)] md:flex">
           <PinoGrande />
         </span>
         <div>
-          <h2 id="chamada-final" className="text-[26px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[32px]">
-            {CHAMADA_FINAL.titulo} <span className="text-mata">{CHAMADA_FINAL.destaque}</span>
+          <h2 id="chamada-final" className="text-balance text-[28px] font-bold leading-[1.1] tracking-[-0.025em] text-surface md:text-[36px]">
+            {CHAMADA_FINAL.titulo} <span className="text-[#ff8a5c]">{CHAMADA_FINAL.destaque}</span>
           </h2>
           {jaEPro(atual) ? null : (
-            <p className="mt-1.5 text-[15px] text-ink-muted">
+            <p className="mt-2 text-[15px] text-surface/75">
               Pro por {formatarReais(PRO.centavosMes)}/mês ou {formatarReais(PRO.centavosAno)}/ano.{pagamento ? ' Cancele quando quiser.' : ''}
             </p>
           )}

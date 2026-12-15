@@ -14,12 +14,12 @@ export function ComoFunciona() {
       </div>
       <ol className="m-0 grid list-none gap-3 p-0 sm:grid-cols-3">
         {PASSOS.map((p, i) => (
-          <li key={p.titulo} className="flex gap-3.5 rounded-lg bg-raised p-[18px] sm:flex-col lg:p-6">
-            <span aria-hidden="true" className={`${QUADRADO} ${TOM.creme}`}>
+          <li key={p.titulo} className="flex gap-3.5 rounded-lg bg-raised p-5 ring-1 ring-line sm:flex-col lg:p-6">
+            <span aria-hidden="true" className={`${QUADRADO} ${TOM.pin}`}>
               <IconePlanos nome={p.icone} className="size-[22px]" />
             </span>
             <div>
-              <span aria-hidden="true" className="block font-mono text-[11px] font-medium tracking-[0.08em] text-ink-muted">PASSO {i + 1}</span>
+              <span aria-hidden="true" className="block text-[12px] font-bold uppercase tracking-[0.08em] text-pin-strong">Passo {i + 1}</span>
               <h3 className="text-[17px] font-bold leading-snug lg:text-[19px]">{p.titulo}</h3>
               <p className="mt-1 text-[14.5px] text-ink-muted lg:text-[15px]">{p.texto}</p>
             </div>

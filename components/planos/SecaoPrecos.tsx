@@ -13,20 +13,22 @@ import { H2, MONO, PILULA_LINHA, QUADRADO, TOM } from './estilos';
 import { usePeriodo } from './Periodo';
 
 const [GRATIS, PRO] = PLANOS;
-const LISTA = 'm-0 flex list-none flex-col gap-[11px] border-t border-line p-0 pt-[18px] text-[15px]';
+const LISTA = 'm-0 flex list-none flex-col gap-[11px] border-t p-0 pt-[18px] text-[15px]';
 const ITEM = 'grid grid-cols-[20px_1fr] items-start gap-2.5';
 
-function Preco({ plano }: { plano: typeof GRATIS }) {
+/** Preço do cartão; `escuro` no cartão azul-escuro do Pro (textos claros). */
+function Preco({ plano, escuro = false }: { plano: typeof GRATIS; escuro?: boolean }) {
   const { periodo } = usePeriodo();
   const p = precoNaPagina(plano, periodo);
+  const apagado = escuro ? 'text-surface/70' : 'text-ink-muted';
   return (
     <div aria-live={plano.id === 'pro' ? 'polite' : undefined}>
       <p className="flex flex-wrap items-baseline gap-1.5">
-        <span className="text-[42px] font-bold leading-none tracking-[-0.03em] tabular-nums">{p.valor}</span>
-        <span className="text-[16px] font-medium text-ink-muted">{p.sufixo}</span>
+        <span className="text-[44px] font-bold leading-none tracking-[-0.03em] tabular-nums lg:text-[52px]">{p.valor}</span>
+        <span className={`text-[16px] font-medium ${apagado}`}>{p.sufixo}</span>
       </p>
-      {p.equivale ? <p className="mt-2 text-[17px] font-semibold text-mata">{p.equivale}</p> : null}
-      <p className="mt-1 text-[13.5px] text-ink-muted">{p.nota}</p>
+      {p.equivale ? <p className={`mt-2 text-[17px] font-semibold ${escuro ? 'text-[#7fdcb6]' : 'text-mata'}`}>{p.equivale}</p> : null}
+      <p className={`mt-1 text-[13.5px] ${apagado}`}>{p.nota}</p>
     </div>
   );
 }
@@ -68,8 +70,8 @@ export function SecaoPrecos({ pagamento, atual }: EstadoPlanos) {
         </div>
       </div>
 
-      <div className="mx-auto grid w-full max-w-[900px] items-start gap-3.5 sm:grid-cols-[1fr_1.12fr]">
-        <article aria-labelledby="plano-gratis" className="flex flex-col gap-[18px] rounded-lg px-[22px] py-6 shadow-[inset_0_0_0_1px_#847c6a]">
+      <div className="mx-auto mt-2 grid w-full max-w-[920px] items-stretch gap-4 sm:grid-cols-[1fr_1.12fr] lg:gap-5">
+        <article aria-labelledby="plano-gratis" className="flex flex-col gap-5 rounded-lg bg-raised px-6 py-7 ring-1 ring-line-strong/30 lg:px-8 lg:py-8">
           <div>
             <h3 id="plano-gratis" className="text-[22px] font-bold">
               {GRATIS.nome}
@@ -82,7 +84,7 @@ export function SecaoPrecos({ pagamento, atual }: EstadoPlanos) {
               Continuar grátis
             </Link>
           )}
-          <ul className={LISTA}>
+          <ul className={`${LISTA} border-line`}>
             {ITENS_GRATIS.map((i) => (
               <li key={i} className={ITEM}>
                 <IconeCheck className="mt-px size-5 text-mata" />
@@ -95,23 +97,23 @@ export function SecaoPrecos({ pagamento, atual }: EstadoPlanos) {
         <article
           id="pro"
           aria-labelledby="plano-pro"
-          className="flex scroll-mt-4 flex-col gap-[18px] rounded-lg bg-raised px-[22px] py-6 shadow-[inset_0_0_0_2px_#0c2340,0_18px_44px_rgba(12,35,64,.10)]"
+          className="flex scroll-mt-4 flex-col gap-5 rounded-lg bg-ink max-sm:order-first px-6 py-7 text-surface shadow-[0_2px_4px_rgba(12,35,64,0.1),0_28px_60px_-16px_rgba(12,35,64,0.55)] lg:px-8 lg:py-8"
         >
           <div className="flex items-center gap-3.5">
             <span aria-hidden="true" className={`${QUADRADO} ${TOM.pin}`}>
               <IconeEmail className="size-[22px]" />
             </span>
             <div>
-              <h3 id="plano-pro" className="flex flex-wrap items-center gap-2.5 text-[22px] font-bold">
+              <h3 id="plano-pro" className="flex flex-wrap items-center gap-2.5 text-[22px] font-bold text-surface">
                 {PRO.nome}
-                <span className="rounded-full bg-pin-soft px-2.5 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.08em] text-pin-strong">
+                <span className="rounded-full bg-pin px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-on-pin">
                   Recomendado
                 </span>
               </h3>
-              <p className="text-[14.5px] text-ink-muted">{PUBLICO_PLANOS.pro}</p>
+              <p className="text-[14.5px] text-surface/75">{PUBLICO_PLANOS.pro}</p>
             </div>
           </div>
-          <Preco plano={PRO} />
+          <Preco plano={PRO} escuro />
           {pro ? (
             <p className="flex h-[54px] items-center justify-center rounded-full bg-mata-soft text-[15px] font-semibold text-mata lg:h-[60px]">
               Seu plano hoje
@@ -119,18 +121,18 @@ export function SecaoPrecos({ pagamento, atual }: EstadoPlanos) {
           ) : (
             <BotaoAssinar origem="precos" pagamento={pagamento} atual={atual} extra="w-full" />
           )}
-          <p className="-mt-2 text-center text-[12.5px] text-ink-muted">
+          <p className="-mt-2 text-center text-[12.5px] text-surface/65">
             {pro
               ? 'Gerencie em Minha assinatura.'
               : pagamento
                 ? 'Pix Automático ou cartão, processado pela Cakto.'
                 : 'O pagamento abre em breve. Deixe seu e-mail e avisamos.'}
           </p>
-          <ul className={LISTA}>
-            <li className={MONO}>Tudo do Grátis, mais</li>
+          <ul className={`${LISTA} border-surface/15`}>
+            <li className="text-[12px] font-bold uppercase tracking-[0.08em] text-surface/60">Tudo do Grátis, mais</li>
             {ITENS_PRO.map((i) => (
               <li key={i} className={ITEM}>
-                <IconeCheck className="mt-px size-5 text-pin-strong" />
+                <IconeCheck className="mt-px size-5 text-pin" />
                 <span>{i}</span>
               </li>
             ))}
@@ -139,7 +141,7 @@ export function SecaoPrecos({ pagamento, atual }: EstadoPlanos) {
       </div>
 
       {pro ? null : pagamento ? (
-        <p className="mt-3.5 text-center text-[14px] text-ink-muted">
+        <p className="mt-5 text-center text-[14px] text-ink-muted">
           Já assinou?{' '}
           <Link href="/entrar?voltar=/assinatura" prefetch={false} className="font-semibold text-pin-strong hover:underline">
             Entre com o e-mail da compra
@@ -147,7 +149,7 @@ export function SecaoPrecos({ pagamento, atual }: EstadoPlanos) {
           e o Pro vale em qualquer aparelho.
         </p>
       ) : (
-        <p className="mx-auto mt-3.5 max-w-[900px] rounded-lg bg-raised p-4 text-center text-[13px] text-ink-muted">{AVISO_PLANOS}</p>
+        <p className="mx-auto mt-4 max-w-[920px] rounded-lg bg-raised p-4 text-center text-[13px] text-ink-muted ring-1 ring-line">{AVISO_PLANOS}</p>
       )}
     </section>
   );

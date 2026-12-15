@@ -14,7 +14,7 @@ export function BeneficiosPro() {
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {BENEFICIOS_PRO.map((b) => (
-          <article key={b.titulo} className="flex flex-col gap-2.5 rounded-lg bg-raised p-[22px] transition-shadow hover:shadow-[inset_0_0_0_1px_#847c6a] lg:p-6">
+          <article key={b.titulo} className="flex flex-col gap-2.5 rounded-lg bg-raised p-[22px] ring-1 ring-line transition-shadow hover:shadow-cartao lg:p-6">
             <div className="flex items-center justify-between gap-2">
               <span aria-hidden="true" className={`${QUADRADO} ${TOM[b.tom]}`}>
                 <IconePlanos nome={b.icone} className="size-[22px]" />
@@ -29,7 +29,7 @@ export function BeneficiosPro() {
           </article>
         ))}
       </div>
-      <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg px-[18px] py-3.5 text-[14px] text-ink-muted shadow-[inset_0_0_0_1px_#ddd6c6]">
+      <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg px-[18px] py-3.5 text-[14px] text-ink-muted ring-1 ring-line">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-ouro-soft px-2.5 py-1 text-[12px] font-semibold text-ouro-strong">
           <span aria-hidden="true" className="size-[7px] rounded-full bg-ouro" />
           Em preparação

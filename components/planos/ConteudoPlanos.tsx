@@ -18,8 +18,8 @@ import { TopoPlanos } from './TopoPlanos';
 export function ConteudoPlanos({ pagamento, atual, periodoInicial = 'mensal' }: EstadoPlanos & { periodoInicial?: Periodo }) {
   return (
     <PeriodoProvider inicial={periodoInicial}>
-      <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-10 px-4 pb-10 pt-2 md:gap-14 lg:gap-16 lg:px-6 lg:pb-12">
-        <TopoPlanos pagamento={pagamento} atual={atual} />
+      <TopoPlanos pagamento={pagamento} atual={atual} />
+      <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-12 px-4 pb-12 pt-10 md:gap-16 lg:gap-20 lg:px-6 lg:pb-16 lg:pt-16">
         <ComoFunciona />
         <SecaoPrecos pagamento={pagamento} atual={atual} />
         <BeneficiosPro />

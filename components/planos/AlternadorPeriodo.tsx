@@ -33,7 +33,7 @@ export function AlternadorPeriodo() {
   }
 
   return (
-    <div role="radiogroup" aria-label="Período de cobrança" className="inline-flex gap-1 rounded-full bg-raised p-1">
+    <div role="radiogroup" aria-label="Período de cobrança" className="inline-flex gap-1 rounded-md bg-raised p-1 shadow-cartao ring-1 ring-line">
       {PERIODOS.map((p, i) => {
         const ativo = p === periodo;
         return (

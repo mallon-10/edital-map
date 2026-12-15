@@ -12,7 +12,7 @@ export function PerguntasPlanos() {
           Antes de assinar
         </h2>
       </div>
-      <div className="divide-y divide-line rounded-lg bg-raised px-5">
+      <div className="divide-y divide-line rounded-lg bg-raised px-5 ring-1 ring-line">
         {PERGUNTAS.map((p) => (
           <details key={p.pergunta} className="group">
             <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 py-[18px] text-[16px] font-semibold hover:text-pin-strong [&::-webkit-details-marker]:hidden">

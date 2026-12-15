@@ -34,14 +34,14 @@ export function ComparacaoPlanos() {
           O que muda na sua rotina
         </h2>
       </div>
-      <div className="overflow-x-auto rounded-lg bg-raised">
+      <div className="overflow-x-auto rounded-lg bg-raised ring-1 ring-line">
         <table className="w-full border-collapse text-[15px]">
           <caption className="sr-only">Diferenças entre os planos Grátis e Pro</caption>
           <thead>
             <tr>
-              <th scope="col" className={`border-b border-line px-[18px] py-[15px] text-left ${MONO}`}>No dia a dia</th>
-              <th scope="col" className={`${CELULA} w-[24%] ${MONO}`}>Grátis</th>
-              <th scope="col" className={`${CELULA} w-[24%] bg-pin-soft/50 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-pin-strong lg:text-xs`}>
+              <th scope="col" className="border-b border-line px-[18px] py-[15px] text-left text-[12px] font-bold uppercase tracking-[0.08em] text-ink-muted">No dia a dia</th>
+              <th scope="col" className={`${CELULA} w-[24%] text-[12px] font-bold uppercase tracking-[0.08em] text-ink-muted`}>Grátis</th>
+              <th scope="col" className={`${CELULA} w-[24%] bg-ink text-[12px] font-bold uppercase tracking-[0.08em] text-surface`}>
                 Pro
               </th>
             </tr>
@@ -60,7 +60,7 @@ export function ComparacaoPlanos() {
           </tbody>
         </table>
       </div>
-      <details className="group mt-3 rounded-lg bg-raised">
+      <details className="group mt-3 rounded-lg bg-raised ring-1 ring-line">
         <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-3 px-5 text-[16px] font-semibold [&::-webkit-details-marker]:hidden">
           Incluído nos dois planos
           <Seta className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />

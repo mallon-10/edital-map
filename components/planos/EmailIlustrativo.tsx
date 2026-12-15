@@ -26,14 +26,14 @@ const EXEMPLOS: readonly EditalExemplo[] = [
  */
 export function EmailIlustrativo() {
   return (
-    <figure aria-labelledby="legenda-email" className="mx-3 mb-3 mt-0 flex flex-col justify-center gap-2.5 rounded-[20px] bg-surface px-4 py-5 lg:m-3 lg:flex-[1_1_48%] lg:rounded-[22px] lg:p-8">
+    <figure aria-labelledby="legenda-email" className="m-0 flex min-w-0 flex-col justify-center gap-3">
       <span aria-hidden="true" className="self-start rounded-full bg-ink px-2.5 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.08em] text-surface">
         Exemplo ilustrativo
       </span>
       <div
         role="img"
         aria-label="Exemplo ilustrativo de um e-mail de alerta do Edital Map com editais de uniformes escolares"
-        className="overflow-hidden rounded-[20px] bg-raised shadow-[0_1px_2px_rgba(12,35,64,.05),0_14px_36px_rgba(12,35,64,.09)]"
+        className="overflow-hidden rounded-lg bg-raised shadow-[0_2px_4px_rgba(12,35,64,0.06),0_26px_56px_-14px_rgba(12,35,64,0.32)] ring-1 ring-line-strong/20"
       >
         <div aria-hidden="true" className="grid grid-cols-[auto_1fr_auto] items-center gap-x-2.5 border-b border-line px-4 py-3.5 text-[13px]">
           <span className="row-span-2 flex size-[34px] items-center justify-center rounded-full bg-pin-soft">
@@ -49,7 +49,7 @@ export function EmailIlustrativo() {
             <p className="font-mono text-[12px] font-bold text-pin-strong">4 editais novos</p>
           </div>
           {EXEMPLOS.map((e) => (
-            <div key={e.titulo} className="rounded-2xl bg-surface px-3.5 py-3">
+            <div key={e.titulo} className="rounded-md bg-surface px-3.5 py-3 ring-1 ring-line">
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${
                   e.urgente ? 'bg-pin-soft text-pin-strong' : 'bg-ouro-soft text-ouro-strong'
