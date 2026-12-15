@@ -67,7 +67,7 @@ begin
         select u.*, count(*) over () as total_da_busca
         from public.abertas_unicas(v_tq, v_tq_excluir, p_ufs, p_valor_min, p_modalidades, p_orgao, p_ibge, p_raio_km, p_dias, p_ibges, p_valor_max, p_so_me_epp) u
         where (p_sem_ids is null or u.id <> all(p_sem_ids))
-        and (p_publicada_dias is null or u.publicada_em >= now() - make_interval(days => p_publicada_dias))
+          and (p_publicada_dias is null or u.publicada_em >= now() - make_interval(days => p_publicada_dias))
           and (p_nota_minima is null or v_tq is null
                or (select n.pontuacao
                      from public.acertos_busca(u.busca, u.itens_palavras, v_termos, v_tqs, v_frases, v_digitados, v_relacionados) n) >= p_nota_minima)

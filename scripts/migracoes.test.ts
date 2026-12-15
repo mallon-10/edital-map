@@ -934,3 +934,40 @@ describe('migração 0023 (SEO: modalidades e órgãos)', () => {
     }
   });
 });
+
+describe('migração 0026 (filtros da lista e do mapa)', () => {
+  const sql = ler('supabase/migrations/0026_filtros_lista_mapa.sql').replace(/\r\n/g, '\n');
+  const BUSCA = 'buscar_editais(text, text[], text, int, numeric, int[], int, int, text, int, text[], text[], text[], text, text[], numeric, boolean, text[], int, int)';
+  const MAPA = 'mapa_editais(text, text[], int, numeric, int[], text, text, int, text[], text[], text[], numeric, boolean, int)';
+  const PUBLICADA = 'p_publicada_dias is null or u.publicada_em >= now() - make_interval(days => p_publicada_dias)';
+
+  it('uma transação curta e o PostgREST relê as funções no fim', () => {
+    expect(sql).toContain("set local lock_timeout = '10s';");
+    expect(sql.trimEnd().endsWith("notify pgrst, 'reload schema';")).toBe(true);
+  });
+  it('troca as assinaturas que estão no ar (buscar_editais da 0022, mapa_editais da 0011)', () => {
+    expect(sql).toContain(
+      'drop function public.buscar_editais(text, text[], text, int, numeric, int[], int, int, text, int, text[], text[], text[], text, text[], numeric, boolean, text[], int);',
+    );
+    expect(sql).toContain('drop function public.mapa_editais(text, text[], int, numeric, int[], text, text, int, text[], text[], text[]);');
+  });
+  it('parâmetros novos no fim e com padrão nulo: o site anterior continua funcionando', () => {
+    const b = corpoDe(sql, 'create function public.buscar_editais(');
+    expect(b).toContain('p_sem_ids text[] default null, p_nota_minima int default null,\n  p_publicada_dias int default null)');
+    const m = corpoDe(sql, 'create function public.mapa_editais(');
+    expect(m).toContain('p_excluir text[] default null, p_valor_max numeric default null,');
+    expect(m).toContain('p_so_me_epp boolean default null, p_publicada_dias int default null)');
+  });
+  it('a publicação filtra nas duas ordens da lista e no mapa, antes do total', () => {
+    expect(corpoDe(sql, 'create function public.buscar_editais(').split(PUBLICADA)).toHaveLength(3);
+    const m = corpoDe(sql, 'create function public.mapa_editais(');
+    expect(m).toContain(`where ${PUBLICADA}`);
+    expect(m).toContain('p_ibge, p_raio_km, p_dias, null, p_valor_max, p_so_me_epp) u');
+  });
+  it('só o servidor chama (service_role), como antes', () => {
+    for (const f of [BUSCA, MAPA]) {
+      expect(sql).toContain(`revoke execute on function public.${f} from public, anon, authenticated;`);
+      expect(sql).toContain(`grant execute on function public.${f} to service_role;`);
+    }
+  });
+});
