@@ -13,7 +13,7 @@ import { guardarUltimaBusca, guardarVolta, tomarVolta, type Volta } from '@/lib/
 import { FILTROS_VAZIOS, normalizarTela, ordemEfetiva, paraParametros, recursosUsados } from '@/lib/filtros';
 import { moedaCurta } from '@/lib/formato';
 import type { Raio } from '@/lib/geo';
-import { indicadoresDaAbertura, juntarEditais, proximaPagina, temMais, tituloDaBusca, type NumerosAbertura } from '@/lib/inicio';
+import { filtrosDoRecorte, indicadoresDaAbertura, juntarEditais, proximaPagina, temMais, tituloDaBusca, type NumerosAbertura } from '@/lib/inicio';
 import { ofertaDaBusca } from '@/lib/ofertaBusca';
 import { resumirPontos } from '@/lib/painel';
 import { urlDosPontos } from '@/lib/pontosMapa';
@@ -26,6 +26,7 @@ import { Mapa } from './Mapa';
 import { Abertura } from './inicio/Abertura';
 import { BarraFiltros, FiltrosRapidos, SeletorVista } from './inicio/BarraFiltros';
 import { BuscaPrincipal } from './inicio/BuscaPrincipal';
+import { BuscaTopo, type PedidoTopo } from './inicio/BuscaTopo';
 import { CabecalhoResultados } from './inicio/CabecalhoResultados';
 import { ColunaLista } from './inicio/ColunaLista';
 import { FolhaFiltros } from './inicio/FolhaFiltros';
@@ -363,6 +364,11 @@ export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInici
     aplicar({ ...filtros, q }, { aoTopo: true });
   }
 
+  /** Busca do topo (sem busca na tela): termo, estado e a aba de recorte (publicados na semana ou encerram em 7 dias). */
+  function buscarDoTopo({ q, uf, recorte }: PedidoTopo) {
+    aplicar({ ...filtros, q, uf, cidade: uf === filtros.uf ? filtros.cidade : null, ...filtrosDoRecorte(recorte) }, { aoTopo: true });
+  }
+
   // O Mapa guarda o callback numa ref atualizada a cada render: uma função comum basta.
   // No mapa em tela inteira, escolher a cidade mostra os editais dela (no celular, a lista).
   function escolherCidade(c: Cidade) {
@@ -412,10 +418,7 @@ export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInici
     }
   }
 
-  const campo = (
-    <>
-      <BuscaPrincipal q={filtros.q} carregando={carregandoLista} destaque={!comBusca} aoBuscar={buscar} aoCnpj={verCnpj} />
-      {cnpj ? (
+  const painelCnpj = cnpj ? (
         <div className="relative mt-2 text-left motion-safe:animate-entrar">
           {cnpj.estado === 'carregando' ? (
             <p role="status" className="rounded-lg border border-line bg-raised p-4 text-sm text-ink-muted">
@@ -444,21 +447,23 @@ export function Explorador({ filtrosIniciais, estadoInicial, inicial, agoraInici
             <IconeFechar className="size-4" />
           </button>
         </div>
-      ) : null}
-    </>
-  );
+      ) : null;
 
   return (
     <div className="flex flex-col">
-      <div className={LARGURA_AMPLA}>
-        {comBusca ? (
-          <div className="max-w-[720px] pb-2 pt-3 lg:pt-4">{campo}</div>
-        ) : (
-          <Abertura indicadores={indicadoresDaAbertura(resultado.total, numerosAbertura)} aoBuscar={buscar}>
-            {campo}
-          </Abertura>
-        )}
-      </div>
+      {comBusca ? (
+        <div className={LARGURA_AMPLA}>
+          <div className="max-w-[720px] pb-2 pt-3 lg:pt-4">
+            <BuscaPrincipal q={filtros.q} carregando={carregandoLista} aoBuscar={buscar} aoCnpj={verCnpj} />
+            {painelCnpj}
+          </div>
+        </div>
+      ) : (
+        <Abertura indicadores={indicadoresDaAbertura(resultado.total, numerosAbertura)} aoBuscar={buscar}>
+          <BuscaTopo carregando={carregandoLista} aoBuscar={buscarDoTopo} aoCnpj={verCnpj} />
+          <div className="mx-auto max-w-[720px]">{painelCnpj}</div>
+        </Abertura>
+      )}
       {/* Filtros presos no topo enquanto a lista rola. */}
       <div className="sticky top-0 z-30 border-b border-line bg-surface">
         <div className={`${LARGURA_AMPLA} flex items-center gap-3 py-2`}>

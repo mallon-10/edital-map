@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { indicadoresDaAbertura, posicaoNoMeio, juntarEditais, OFERTA_FECHADA_DIAS, ofertaFechada, proximaPagina, temMais, tituloDaBusca } from './inicio';
+import { filtrosDoRecorte, RECORTES, indicadoresDaAbertura, posicaoNoMeio, juntarEditais, OFERTA_FECHADA_DIAS, ofertaFechada, proximaPagina, temMais, tituloDaBusca } from './inicio';
 import type { FiltrosTela } from './tipos';
 
 const VAZIO: FiltrosTela = { q: '', uf: '', cidade: null, valorMin: null, modalidades: [], dias: null, valorMax: null, soMeEpp: false, publicadaHa: null, orgao: null, raio: null };
@@ -73,5 +73,14 @@ describe('lista que carrega ao rolar', () => {
   it('tem mais enquanto a tela mostra menos que o total', () => {
     expect(temMais({ total: 41, editais: Array.from({ length: 40 }, (_, i) => ed(String(i))) })).toBe(true);
     expect(temMais({ total: 40, editais: Array.from({ length: 40 }, (_, i) => ed(String(i))) })).toBe(false);
+  });
+});
+
+describe('recortes do topo (filtros reais, sem número)', () => {
+  it('todos, publicados nos últimos 7 dias ou que encerram em 7 dias', () => {
+    expect(RECORTES.map((r) => r.id)).toEqual(['todos', 'novos', 'encerram']);
+    expect(filtrosDoRecorte('todos')).toEqual({ publicadaHa: null, dias: null });
+    expect(filtrosDoRecorte('novos')).toEqual({ publicadaHa: 7, dias: null });
+    expect(filtrosDoRecorte('encerram')).toEqual({ publicadaHa: null, dias: 7 });
   });
 });

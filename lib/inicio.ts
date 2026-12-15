@@ -34,6 +34,20 @@ export function indicadoresDaAbertura(abertas: number, n: NumerosAbertura | null
   return lista;
 }
 
+/** Abas do topo da página inicial: cada uma é um filtro que a busca já tem (publicação e prazo), nunca um número. */
+export type Recorte = 'todos' | 'novos' | 'encerram';
+export const RECORTES: readonly { id: Recorte; rotulo: string; curto: string }[] = [
+  { id: 'todos', rotulo: 'Todos os abertos', curto: 'Todos' },
+  { id: 'novos', rotulo: 'Publicados na semana', curto: 'Novos' },
+  { id: 'encerram', rotulo: 'Encerram em 7 dias', curto: 'Encerram logo' },
+];
+
+export function filtrosDoRecorte(r: Recorte): Pick<FiltrosTela, 'publicadaHa' | 'dias'> {
+  if (r === 'novos') return { publicadaHa: 7, dias: null };
+  if (r === 'encerram') return { publicadaHa: null, dias: 7 };
+  return { publicadaHa: null, dias: null };
+}
+
 /** Fechar a oferta do Pro esconde o cartão por estes dias (localStorage `em_oferta_fechada`, com a hora em ms). */
 export const OFERTA_FECHADA_DIAS = 7;
 export const CHAVE_OFERTA_FECHADA = 'em_oferta_fechada';
