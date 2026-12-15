@@ -18,7 +18,8 @@ import { Relacionados } from '@/components/edital/Relacionados';
 import { ResumoOportunidade } from '@/components/edital/ResumoOportunidade';
 import { TextoRecolhivel } from '@/components/edital/TextoRecolhivel';
 import { EtiquetaSituacao } from '@/components/EtiquetaSituacao';
-import { TEXTO_PRAZO } from '@/components/estilosPrazo';
+import { TAG_PRAZO } from '@/components/estilosPrazo';
+import { IconeBalanca, IconeCaixas, IconeMaleta, IconeMartelo, IconePredio, PinoMini } from '@/components/inicio/Icones';
 import { BotaoDescartar } from '@/components/oportunidades/BotaoDescartar';
 import { BotaoSalvar } from '@/components/oportunidades/BotaoSalvar';
 import { RegistrarAbertura } from '@/components/RegistrarAbertura';
@@ -63,17 +64,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const TITULO = 'text-[17px] font-semibold';
-const ROTULO = 'text-[13px] text-ink-muted';
-const NAO_INFORMADO = <span className="text-ink-muted">Não informado pelo órgão</span>;
+const TITULO = 'text-[18px] font-bold tracking-[-0.01em]';
+/** Cartão branco de cada bloco das abas: contraste com o fundo da página. */
+const BLOCO = 'rounded-lg bg-raised p-5 ring-1 ring-line lg:p-6';
+const NAO_INFORMADO = <span className="font-normal text-ink-muted">Não informado pelo órgão</span>;
 const maiuscula = (t: string) => t.replace(/^./, (c) => c.toLocaleUpperCase('pt-BR'));
 
-/** Um dado do resumo executivo. */
-function Dado({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
+/** Dado-chave com ícone, logo abaixo do topo (modalidade, critério, ME/EPP, itens). */
+function Fato({ rotulo, icone, children }: { rotulo: string; icone: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 bg-raised p-4">
-      <dt className={ROTULO}>{rotulo}</dt>
-      <dd className="min-w-0 break-words text-[15px] font-medium leading-snug">{children}</dd>
+    <div className="flex min-w-0 flex-col gap-2.5 rounded-lg bg-raised p-3.5 ring-1 ring-line sm:flex-row sm:items-start sm:gap-3 sm:p-4">
+      <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-md bg-rio-soft text-rio sm:size-10">
+        {icone}
+      </span>
+      <div className="min-w-0">
+        <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted sm:text-[12px]">{rotulo}</dt>
+        <dd className="mt-0.5 min-w-0 break-words text-[15px] font-semibold leading-snug text-ink">{children}</dd>
+      </div>
     </div>
   );
 }
@@ -81,9 +88,9 @@ function Dado({ rotulo, children }: { rotulo: string; children: React.ReactNode 
 /** Linha de uma lista de informações (rótulo à esquerda no computador, em cima no celular). */
 function Info({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-0.5 py-2.5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4">
-      <dt className="text-[13px] text-ink-muted sm:text-sm">{rotulo}</dt>
-      <dd className="min-w-0 break-words text-[15px]">{children}</dd>
+    <div className="grid gap-0.5 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4">
+      <dt className="text-sm text-ink-muted">{rotulo}</dt>
+      <dd className="min-w-0 break-words text-[15px] font-medium text-ink">{children}</dd>
     </div>
   );
 }
@@ -168,12 +175,12 @@ export default async function PaginaEdital({ params, searchParams }: Props) {
   const paginaPncp = `https://pncp.gov.br/app/editais/${e.cnpj}/${e.ano}/${e.sequencial}`;
 
   const visaoGeral = (
-    <div className="flex flex-col gap-8">
-      <section aria-labelledby="o-que" className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
+      <section aria-labelledby="o-que" className={`${BLOCO} flex flex-col gap-2`}>
         <h2 id="o-que" className={TITULO}>O que será contratado</h2>
         <ResumoOportunidade frases={resumoOportunidade(e)} />
       </section>
-      <section aria-labelledby="comerciais">
+      <section aria-labelledby="comerciais" className={BLOCO}>
         <h2 id="comerciais" className={TITULO}>Informações comerciais</h2>
         <dl className="mt-1 divide-y divide-line">
           <Info rotulo="Itens">{oQueCompram(resumo)}</Info>
@@ -193,7 +200,7 @@ export default async function PaginaEdital({ params, searchParams }: Props) {
           <Info rotulo="Onde a disputa acontece">{sistemaDaDisputa(e.link_origem)}</Info>
         </dl>
       </section>
-      <section aria-labelledby="local">
+      <section aria-labelledby="local" className={BLOCO}>
         <h2 id="local" className={TITULO}>Local</h2>
         <dl className="mt-1 divide-y divide-line">
           <Info rotulo="Sede do órgão comprador">{local}</Info>
@@ -204,7 +211,7 @@ export default async function PaginaEdital({ params, searchParams }: Props) {
         </dl>
         <p className="mt-2 text-[13px] text-ink-muted">O local de entrega ou de execução pode ser outro: confira no edital.</p>
       </section>
-      <section aria-labelledby="complementares">
+      <section aria-labelledby="complementares" className={BLOCO}>
         <h2 id="complementares" className={`${TITULO} mb-2`}>Informações complementares do órgão</h2>
         {lotes ? (
           <ol className="flex flex-col gap-1.5 text-[15px]">
@@ -224,8 +231,8 @@ export default async function PaginaEdital({ params, searchParams }: Props) {
   );
 
   const requisitos = (
-    <div className="flex flex-col gap-8">
-      <section aria-labelledby="condicoes">
+    <div className="flex flex-col gap-4">
+      <section aria-labelledby="condicoes" className={BLOCO}>
         <h2 id="condicoes" className={TITULO}>Condições informadas no PNCP</h2>
         <dl className="mt-1 divide-y divide-line">
           <Info rotulo="Participação de ME/EPP">
@@ -238,7 +245,7 @@ export default async function PaginaEdital({ params, searchParams }: Props) {
           <Info rotulo="Prazo para propostas">{e.encerramento_em ? dataHora(e.encerramento_em) : NAO_INFORMADO}</Info>
         </dl>
       </section>
-      <section aria-labelledby="habilitacao" className="flex flex-col gap-3">
+      <section aria-labelledby="habilitacao" className={`${BLOCO} flex flex-col gap-3`}>
         <h2 id="habilitacao" className={TITULO}>Habilitação, documentos e prazos de entrega</h2>
         <p className="max-w-[68ch] text-[15px] leading-relaxed">
           Os documentos de habilitação, os requisitos técnicos, as certificações, os prazos de entrega e as garantias deste edital
@@ -246,7 +253,7 @@ export default async function PaginaEdital({ params, searchParams }: Props) {
         </p>
         <DocumentosPrincipais compra={compra} slug={e.slug} oficial={oficial} />
       </section>
-      <section aria-labelledby="lei" className="flex flex-col gap-3">
+      <section aria-labelledby="lei" className={`${BLOCO} flex flex-col gap-3`}>
         <h2 id="lei" className={TITULO}>O que a lei permite pedir</h2>
         <p className="max-w-[68ch] text-[15px] leading-relaxed text-ink-muted">
           A Lei 14.133/2021 (arts. 62 a 70) divide a habilitação em quatro grupos. É o padrão da lei, não a lista deste edital: quem
@@ -259,7 +266,7 @@ export default async function PaginaEdital({ params, searchParams }: Props) {
             ['Econômico-financeira', 'Balanço patrimonial e certidão negativa de falência, quando o edital pedir.'],
             ['Técnica', 'Atestados de capacidade técnica e registro profissional, quando o edital pedir.'],
           ].map(([nome, texto]) => (
-            <li key={nome} className="rounded-md border border-line p-4">
+            <li key={nome} className="rounded-md bg-sunken/60 p-4">
               <p className="text-[15px] font-semibold">{nome}</p>
               <p className="mt-1 text-sm leading-snug text-ink-muted">{texto}</p>
             </li>
@@ -294,86 +301,119 @@ export default async function PaginaEdital({ params, searchParams }: Props) {
           ).replace(/</g, '\\u003c'),
         }}
       />
-      {/* Celular: espaço no fim para a barra fixa do "Abrir edital oficial" (a de navegação já tem o dela). */}
-      <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 pb-28 pt-4 lg:gap-7 lg:px-6 lg:pb-12 lg:pt-6">
-        <nav aria-label="Caminho" className="flex flex-wrap gap-x-2 text-[13px] text-ink-muted">
-          <Link href="/" className="hover:text-ink hover:underline">Início</Link>
-          <span aria-hidden="true">/</span>
-          <Link href="/licitacoes" prefetch={false} className="hover:text-ink hover:underline">Licitações</Link>
-          <span aria-hidden="true">/</span>
-          <Link href={`/licitacoes/${e.uf.toLowerCase()}`} prefetch={false} className="hover:text-ink hover:underline">{nomeUf}</Link>
-          <span aria-hidden="true">/</span>
-          <span>{local}</span>
-        </nav>
+      {/* Topo em faixa azul-clara: situação, título, quem compra, ações e, ao lado, o cartão escuro com valor, prazo e o oficial. */}
+      <div className="border-b border-line bg-[linear-gradient(180deg,#d9e3f0_0%,#e6ecf4_55%,#eef1f3_100%)]">
+        <div className="mx-auto w-full max-w-[1200px] px-4 pb-7 pt-4 lg:px-6 lg:pb-10 lg:pt-6">
+          <nav aria-label="Caminho" className="flex flex-wrap gap-x-2 text-[13px] text-ink-muted">
+            <Link href="/" className="hover:text-ink hover:underline">Início</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/licitacoes" prefetch={false} className="hover:text-ink hover:underline">Licitações</Link>
+            <span aria-hidden="true">/</span>
+            <Link href={`/licitacoes/${e.uf.toLowerCase()}`} prefetch={false} className="hover:text-ink hover:underline">{nomeUf}</Link>
+            <span aria-hidden="true">/</span>
+            <span>{local}</span>
+          </nav>
 
-        {/* Cabeçalho: situação, título curto, quem compra e as ações. */}
-        <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
-          <div className="flex min-w-0 flex-col gap-2">
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
-              {encerradaPorSituacao ? null : (
-                <span className={`inline-flex items-center gap-1.5 font-semibold ${p.tom === 'encerrado' ? 'text-ink-muted' : status.cor}`}>
-                  <span aria-hidden="true" className={`size-1.5 rounded-full ${p.tom === 'encerrado' ? 'bg-ink-muted' : status.ponto}`} />
-                  {p.tom === 'encerrado' ? 'Encerrada' : status.texto}
-                </span>
-              )}
-              <EtiquetaSituacao situacaoId={e.situacao_id} />
-              {titulo.tipo ? <span className="text-ink-muted">{titulo.tipo}</span> : null}
-              {modalidade ? <span className="text-ink-muted">{modalidade}</span> : null}
-            </p>
-            <h1 id="titulo-edital" className="text-balance break-words text-[26px] font-semibold leading-[1.15] tracking-[-0.015em] lg:text-[34px]">
-              {titulo.titulo}
-            </h1>
-            <p className="text-[15px] text-ink-muted lg:text-[16px]">{[orgao, unidade, local].filter(Boolean).join(' · ')}</p>
-            {aviso ? (
-              <p role="note" className="mt-1 rounded-md bg-pin-soft px-4 py-3 text-sm text-pin-strong">
-                {aviso}
-              </p>
-            ) : null}
-          </div>
-          {/* Salvar e Descartar para todos (a rota decide o plano); Compartilhar copia ou abre a folha do sistema. */}
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <BotaoSalvar id={e.id} variante="botao" />
-            <BotaoCompartilhar titulo={titulo.titulo} slug={e.slug} />
-            <BotaoDescartar id={e.id} />
-          </div>
-        </header>
-
-        {/* Resumo executivo: o que decide se vale a pena abrir o edital, e o caminho para ele. */}
-        <section aria-label="Resumo do edital" className="overflow-hidden rounded-lg border border-line">
-          <div className="flex flex-col lg:flex-row">
-            <dl className="grid flex-1 grid-cols-2 gap-px bg-line sm:grid-cols-3 xl:grid-cols-5 [&>*:last-child]:col-span-2 xl:[&>*:last-child]:col-span-1">
-              <Dado rotulo="Valor estimado">
-                {valorEstimado ? <span className="text-[17px] font-semibold tabular-nums">{valorEstimado}</span> : <span className="font-normal text-ink-muted">Valor não informado</span>}
-              </Dado>
-              <Dado rotulo="Propostas até">
-                {e.encerramento_em && !encerradaPorSituacao ? (
-                  <>
-                    <span className="tabular-nums">{p.texto === 'Sem data final' ? 'Sem data final' : dataHora(e.encerramento_em)}</span>
-                    {p.texto !== 'Sem data final' ? <span className={`block text-[13px] ${TEXTO_PRAZO[p.tom]}`}>{p.texto}</span> : null}
-                  </>
-                ) : e.encerramento_em ? (
-                  <span className="tabular-nums">{dataHora(e.encerramento_em)}</span>
-                ) : (
-                  NAO_INFORMADO
+          <div className="mt-5 grid grid-cols-1 gap-6 lg:mt-7 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-10">
+            <header className="flex min-w-0 flex-col gap-4">
+              <p className="flex flex-wrap items-center gap-2 text-[13px]">
+                {encerradaPorSituacao ? null : (
+                  <span className={`inline-flex items-center gap-1.5 rounded-full bg-raised px-3 py-1 font-semibold ring-1 ring-line ${p.tom === 'encerrado' ? 'text-ink-muted' : status.cor}`}>
+                    <span aria-hidden="true" className={`size-2 rounded-full ${p.tom === 'encerrado' ? 'bg-ink-muted' : status.ponto}`} />
+                    {p.tom === 'encerrado' ? 'Encerrada' : status.texto}
+                  </span>
                 )}
-              </Dado>
-              <Dado rotulo="Modalidade">
-                {modalidade ?? NAO_INFORMADO}
-                {e.srp ? <span className="block text-[13px] font-normal text-ink-muted">Registro de preços</span> : null}
-              </Dado>
-              <Dado rotulo="Critério de julgamento">{criterio ? maiuscula(criterio) : NAO_INFORMADO}</Dado>
-              <Dado rotulo="ME/EPP">{meEpp ?? NAO_INFORMADO}</Dado>
-            </dl>
-            <div className="flex flex-col justify-center gap-2 border-line bg-raised p-4 max-lg:border-t lg:w-64 lg:border-l">
-              {/* "Abrir edital oficial" aqui no computador; no celular, fixo embaixo. */}
-              <BotaoEditalOficial href={linkOficial(e)} slug={e.slug} />
-              {aberta ? <BotaoCurso /> : null}
-              <p className="text-xs text-ink-muted">
-                Fonte: PNCP{atualizado ? ` · dados de ${haQuanto(atualizado, agora)}` : ''}
+                <EtiquetaSituacao situacaoId={e.situacao_id} />
+                {titulo.tipo ? <span className="rounded-full bg-raised/70 px-3 py-1 font-medium text-ink ring-1 ring-line">{titulo.tipo}</span> : null}
+                {modalidade ? <span className="rounded-full bg-raised/70 px-3 py-1 font-medium text-ink ring-1 ring-line">{modalidade}</span> : null}
               </p>
-            </div>
+              <h1 id="titulo-edital" className="text-balance break-words text-[30px] font-bold leading-[1.08] tracking-[-0.025em] text-ink lg:text-[44px]">
+                {titulo.titulo}
+              </h1>
+              <div className="flex flex-col gap-1.5 text-[15px] text-[#2c3f5c] lg:text-[16px]">
+                <p className="flex items-start gap-2">
+                  <IconePredio className="mt-0.5 size-[18px] shrink-0 text-ink-muted" />
+                  <span className="min-w-0 break-words">{[orgao, unidade].filter(Boolean).join(' · ')}</span>
+                </p>
+                <p className="flex items-center gap-2">
+                  <PinoMini className="size-[18px] shrink-0 text-ink-muted" />
+                  <span>{local}</span>
+                </p>
+              </div>
+              {aviso ? (
+                <p role="note" className="rounded-md bg-pin-soft px-4 py-3 text-sm font-medium text-pin-strong">
+                  {aviso}
+                </p>
+              ) : null}
+              {/* Salvar e Descartar para todos (a rota decide o plano); Compartilhar copia ou abre a folha do sistema. */}
+              <div className="flex flex-wrap gap-2">
+                <BotaoSalvar id={e.id} variante="botao" />
+                <BotaoCompartilhar titulo={titulo.titulo} slug={e.slug} />
+                <BotaoDescartar id={e.id} />
+              </div>
+            </header>
+
+            {/* Resumo executivo: o que decide se vale a pena abrir o edital, e o caminho para ele. */}
+            <section aria-label="Resumo do edital" className="flex flex-col gap-5 rounded-lg bg-ink p-5 text-surface shadow-flutua lg:p-6">
+              <dl className="flex flex-col gap-4">
+                <div>
+                  <dt className="text-[12px] font-semibold uppercase tracking-[0.08em] text-surface/70">Valor estimado</dt>
+                  <dd className="mt-1">
+                    {valorEstimado ? (
+                      <span className="text-[32px] font-bold leading-none tracking-[-0.02em] tabular-nums lg:text-[36px]">{valorEstimado}</span>
+                    ) : (
+                      <span className="text-[20px] font-semibold text-surface/85">Valor não informado</span>
+                    )}
+                  </dd>
+                </div>
+                <div className="border-t border-surface/15 pt-4">
+                  <dt className="text-[12px] font-semibold uppercase tracking-[0.08em] text-surface/70">Propostas até</dt>
+                  <dd className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+                    {e.encerramento_em && !encerradaPorSituacao && p.texto === 'Sem data final' ? (
+                      <span className="text-[20px] font-semibold">Sem data final</span>
+                    ) : e.encerramento_em ? (
+                      <>
+                        <span className="text-[20px] font-semibold tabular-nums">{dataHora(e.encerramento_em)}</span>
+                        {encerradaPorSituacao ? null : (
+                          <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${TAG_PRAZO[p.tom]}`}>{p.texto}</span>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-[17px] text-surface/85">Não informado pelo órgão</span>
+                    )}
+                  </dd>
+                </div>
+              </dl>
+              <div className="flex flex-col gap-2.5">
+                {/* "Abrir edital oficial" aqui no computador; no celular, fixo embaixo. */}
+                <BotaoEditalOficial href={linkOficial(e)} slug={e.slug} />
+                {aberta ? <BotaoCurso /> : null}
+              </div>
+              <p className="text-xs text-surface/65">
+                Fonte: PNCP{atualizado ? ` · atualizado ${haQuanto(atualizado, agora)}` : ''}
+              </p>
+            </section>
           </div>
-        </section>
+        </div>
+      </div>
+
+      {/* Celular: espaço no fim para a barra fixa do "Abrir edital oficial" (a de navegação já tem o dela). */}
+      <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 pb-28 pt-6 lg:gap-8 lg:px-6 lg:pb-12 lg:pt-8">
+        <dl className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
+          <Fato rotulo="Modalidade" icone={<IconeMartelo className="size-5" />}>
+            {modalidade ?? NAO_INFORMADO}
+            {e.srp ? <span className="block text-[13px] font-normal text-ink-muted">Registro de preços</span> : null}
+          </Fato>
+          <Fato rotulo="Critério de julgamento" icone={<IconeBalanca className="size-5" />}>
+            {criterio ? maiuscula(criterio) : NAO_INFORMADO}
+          </Fato>
+          <Fato rotulo="ME/EPP" icone={<IconeMaleta className="size-5" />}>
+            {meEpp ?? NAO_INFORMADO}
+          </Fato>
+          <Fato rotulo="Itens" icone={<IconeCaixas className="size-5" />}>
+            {resumo.total > 0 ? maiuscula(oQueCompram(resumo)) : NAO_INFORMADO}
+          </Fato>
+        </dl>
 
         <LinhaTempo etapas={etapasDoEdital(e, agora)} />
 
@@ -390,14 +430,18 @@ export default async function PaginaEdital({ params, searchParams }: Props) {
                 id: 'itens',
                 rotulo: 'Itens e lotes',
                 contagem: resumo.total > 0 ? numero(resumo.total) : null,
-                conteudo: <ItensDoEdital compra={compra} todos={todos} totalResumo={resumo.total} />,
+                conteudo: (
+                  <div className={BLOCO}>
+                    <ItensDoEdital compra={compra} todos={todos} totalResumo={resumo.total} />
+                  </div>
+                ),
               },
               { id: 'requisitos', rotulo: 'Requisitos', conteudo: requisitos },
               {
                 id: 'documentos',
                 rotulo: 'Documentos',
                 conteudo: (
-                  <section aria-labelledby="documentos" className="flex flex-col gap-3">
+                  <section aria-labelledby="documentos" className={`${BLOCO} flex flex-col gap-3`}>
                     <h2 id="documentos" className={TITULO}>Documentos publicados no PNCP</h2>
                     {/* Documentos e itens vêm do PNCP no navegador, depois que a página abre (components/edital/DoPncp.tsx). */}
                     <DocumentosDoPncp compra={compra} slug={e.slug} />
@@ -408,7 +452,9 @@ export default async function PaginaEdital({ params, searchParams }: Props) {
                 id: 'completo',
                 rotulo: 'Informações completas',
                 conteudo: (
-                  <InformacoesCompletas edital={e} compra={compra} atualizadoEm={atualizado} orgao={orgao} unidade={unidade} links={detalhes.links} paginaPncp={paginaPncp} />
+                  <div className={BLOCO}>
+                    <InformacoesCompletas edital={e} compra={compra} atualizadoEm={atualizado} orgao={orgao} unidade={unidade} links={detalhes.links} paginaPncp={paginaPncp} />
+                  </div>
                 ),
               },
             ]}

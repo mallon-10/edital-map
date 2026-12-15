@@ -51,7 +51,7 @@ export function AbasEdital({ abas }: { abas: Aba[] }) {
 
   return (
     <div className="flex flex-col">
-      <div ref={lista} className="sticky top-0 z-20 -mx-4 scroll-mt-0 border-b border-line bg-surface/95 px-4 backdrop-blur lg:mx-0 lg:px-0">
+      <div ref={lista} className="sticky top-0 z-20 -mx-4 scroll-mt-0 border-b-2 border-line bg-surface/95 px-4 backdrop-blur lg:mx-0 lg:px-0">
         <div role="tablist" aria-label="Seções do edital" onKeyDown={teclado} className="sem-barra flex gap-6 overflow-x-auto">
           {abas.map((a) => {
             const escolhida = a.id === ativa;
@@ -68,12 +68,12 @@ export function AbasEdital({ abas }: { abas: Aba[] }) {
                 aria-controls={`${base}-painel-${a.id}`}
                 tabIndex={escolhida ? 0 : -1}
                 onClick={() => escolher(a.id)}
-                className={`-mb-px inline-flex h-12 shrink-0 items-center gap-1.5 border-b-2 text-[15px] transition-colors ${
-                  escolhida ? 'border-ink font-semibold text-ink' : 'border-transparent text-ink-muted hover:text-ink'
+                className={`-mb-px inline-flex h-13 shrink-0 items-center gap-2 border-b-[3px] text-[16px] transition-colors ${
+                  escolhida ? 'border-pin font-bold text-ink' : 'border-transparent font-medium text-ink-muted hover:border-line-strong/40 hover:text-ink'
                 }`}
               >
                 {a.rotulo}
-                {a.contagem ? <span className="rounded-xs bg-sunken px-1.5 text-xs font-medium tabular-nums text-ink-muted">{a.contagem}</span> : null}
+                {a.contagem ? <span className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${escolhida ? 'bg-ink text-surface' : 'bg-ink/10 text-ink'}`}>{a.contagem}</span> : null}
               </button>
             );
           })}
@@ -87,7 +87,7 @@ export function AbasEdital({ abas }: { abas: Aba[] }) {
           aria-labelledby={`${base}-aba-${a.id}`}
           hidden={a.id !== ativa}
           tabIndex={0}
-          className="pt-6 outline-none"
+          className="pt-5 outline-none"
         >
           {a.conteudo}
         </div>
