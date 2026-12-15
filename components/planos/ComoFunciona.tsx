@@ -14,7 +14,7 @@ export function ComoFunciona() {
       </div>
       <ol className="m-0 grid list-none gap-3 p-0 sm:grid-cols-3">
         {PASSOS.map((p, i) => (
-          <li key={p.titulo} className="flex gap-3.5 rounded-[22px] bg-raised p-[18px] sm:flex-col lg:p-6">
+          <li key={p.titulo} className="flex gap-3.5 rounded-lg bg-raised p-[18px] sm:flex-col lg:p-6">
             <span aria-hidden="true" className={`${QUADRADO} ${TOM.creme}`}>
               <IconePlanos nome={p.icone} className="size-[22px]" />
             </span>

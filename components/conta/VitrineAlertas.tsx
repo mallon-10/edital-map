@@ -22,7 +22,7 @@ function PreviaDoAlerta({ previa, busca, entrar }: { previa: RascunhoRadar; busc
       <h2 id="titulo-vitrine" className="text-[26px] font-bold leading-[1.15] tracking-[-0.02em] lg:text-[36px]">
         {PREVIA_ALERTA.titulo}
       </h2>
-      <dl className="m-0 flex flex-col gap-2.5 rounded-[18px] bg-surface p-4 text-[15px]">
+      <dl className="m-0 flex flex-col gap-2.5 rounded-lg bg-surface p-4 text-[15px]">
         <div>
           <dt className="text-[13px] text-ink-muted">O que acompanhar</dt>
           <dd className="font-semibold">{produtos.length ? produtos.join(', ') : PREVIA_ALERTA.semProdutos}</dd>
@@ -90,7 +90,7 @@ function ComoFuncionam({ entrar }: { entrar: ReactNode }) {
 /** Alertas para quem não assina: a prévia do alerta da busca ou, sem busca, como funciona; o e-mail de exemplo ao lado. */
 export function VitrineAlertas({ previa, busca, entrar }: Props) {
   return (
-    <section aria-labelledby="titulo-vitrine" className="flex flex-col overflow-hidden rounded-[26px] bg-raised p-3 lg:flex-row lg:rounded-[28px]">
+    <section aria-labelledby="titulo-vitrine" className="flex flex-col overflow-hidden rounded-lg bg-raised p-3 lg:flex-row lg:rounded-lg">
       <OfertaVista origem={previa ? 'alerta_previa' : 'alertas'} />
       {previa ? <PreviaDoAlerta previa={previa} busca={busca} entrar={entrar} /> : <ComoFuncionam entrar={entrar} />}
       <EmailIlustrativo />

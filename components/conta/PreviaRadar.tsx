@@ -59,7 +59,7 @@ export function PreviaRadar() {
 
   const itens: readonly Item[] = real?.itens ?? EXEMPLOS_RADAR;
   return (
-    <figure aria-label="Demonstração do Meu Radar" className="m-0 flex flex-col gap-2.5 rounded-[20px] bg-surface p-3 lg:flex-[1_1_50%] lg:rounded-[22px] lg:p-5">
+    <figure aria-label="Demonstração do Meu Radar" className="m-0 flex flex-col gap-2.5 rounded-lg bg-surface p-3 lg:flex-[1_1_50%] lg:rounded-lg lg:p-5">
       <span className="self-start rounded-full bg-ink px-2.5 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.08em] text-surface">Demonstração</span>
       <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
         {itens.map((e, i) => (

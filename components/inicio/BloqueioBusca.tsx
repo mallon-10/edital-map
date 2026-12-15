@@ -32,10 +32,10 @@ export function BloqueioBusca({ bloqueados, termo, voltar }: Props) {
   const cartao = useAoVer<HTMLElement>(() => rastrear('pro_offer_viewed', { origem: 'bloqueio_busca', segmento: termo, resultados: bloqueados }));
   const editais = bloqueados === 1 ? 'edital' : 'editais';
   return (
-    <section ref={cartao} aria-labelledby="titulo-bloqueio-busca" className="relative min-h-[430px] overflow-hidden rounded-[22px] pb-1">
+    <section ref={cartao} aria-labelledby="titulo-bloqueio-busca" className="relative min-h-[430px] overflow-hidden rounded-lg pb-1">
       <div aria-hidden="true" inert className="pointer-events-none flex select-none flex-col gap-2.5 opacity-70 blur-[5px] lg:gap-3">
         {EXEMPLOS.map(([titulo, orgao, valor]) => (
-          <div key={titulo} className="flex flex-col gap-2 rounded-[22px] bg-raised p-5 lg:p-6">
+          <div key={titulo} className="flex flex-col gap-2 rounded-lg bg-raised p-5 lg:p-6">
             <div className="flex items-start justify-between gap-4">
               <p className="text-[17px] font-semibold leading-snug">{titulo}</p>
               <p className="shrink-0 font-mono text-[15px]">{valor}</p>
@@ -46,7 +46,7 @@ export function BloqueioBusca({ bloqueados, termo, voltar }: Props) {
         ))}
       </div>
       <div className="absolute inset-x-0 top-5 flex justify-center px-3 lg:top-9">
-        <div className="flex w-full max-w-[480px] flex-col items-center gap-3 rounded-[22px] bg-raised p-6 text-center shadow-[0_14px_40px_rgba(12,35,64,0.2)] motion-safe:animate-entrar lg:p-7">
+        <div className="flex w-full max-w-[480px] flex-col items-center gap-3 rounded-lg bg-raised p-6 text-center shadow-[0_14px_40px_rgba(12,35,64,0.2)] motion-safe:animate-entrar lg:p-7">
           <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-pin-soft text-pin-strong">
             <IconeCadeado className="size-7" />
           </span>
@@ -61,7 +61,7 @@ export function BloqueioBusca({ bloqueados, termo, voltar }: Props) {
             origem="bloqueio_busca"
             segmento={termo}
             resultados={bloqueados}
-            className="mt-1 inline-flex min-h-[52px] w-full items-center justify-center text-balance rounded-full bg-pin px-4 py-2.5 text-center text-[16px] font-semibold leading-snug text-on-pin"
+            className="mt-1 inline-flex min-h-[52px] w-full items-center justify-center text-balance rounded-sm bg-pin px-4 py-2.5 text-center text-[16px] font-semibold leading-snug text-on-pin"
           >
             Liberar todos os editais — {PRECO_PRO_MENSAL}
           </ChamadaPro>

@@ -13,7 +13,7 @@ const CARTAO = `${CARTAO_CHECKOUT} flex flex-col gap-6 px-5 py-7 text-pretty lg:
 function Passo({ n, titulo, atual = false, children }: { n: number; titulo: string; atual?: boolean; children: ReactNode }) {
   return (
     <li
-      className={`grid grid-cols-[28px_1fr] gap-3 rounded-[18px] p-4 lg:grid-cols-[30px_1fr] lg:gap-3.5 ${
+      className={`grid grid-cols-[28px_1fr] gap-3 rounded-lg p-4 lg:grid-cols-[30px_1fr] lg:gap-3.5 ${
         atual ? 'bg-[#fffaf7] shadow-[inset_0_0_0_2px_#ff5a1f]' : 'shadow-[inset_0_0_0_1px_#ddd6c6]'
       }`}
     >
@@ -48,7 +48,7 @@ export function CartaoPago({ periodo, validoAte, email, entrar }: Pago) {
         <p className="max-w-[46ch] text-[16px] text-ink-muted lg:text-[17px]">Obrigado por assinar. Falta só ativar sua conta para os editais chegarem no seu e-mail.</p>
       </div>
 
-      <div role="status" className="flex flex-col gap-2 rounded-[18px] bg-[#fffaf7] p-5 shadow-[inset_0_0_0_2px_#ff5a1f] lg:p-6">
+      <div role="status" className="flex flex-col gap-2 rounded-lg bg-[#fffaf7] p-5 shadow-[inset_0_0_0_2px_#ff5a1f] lg:p-6">
         <h2 className="text-[19px] font-bold tracking-[-0.01em] lg:text-[20px]">Último passo: ative sua conta pelo seu e-mail</h2>
         <p className="text-[15.5px] text-ink lg:text-[16px]">
           Enviamos para {email ? <strong className="break-all font-semibold">{email}</strong> : 'o e-mail da compra'} um e-mail com o código de ativação.
@@ -57,7 +57,7 @@ export function CartaoPago({ periodo, validoAte, email, entrar }: Pago) {
         <p className="text-[14px] text-ink-muted">Não chegou em alguns minutos? Confira também o spam e a aba Promoções. Na tela do código dá para pedir outro.</p>
       </div>
 
-      <dl className="grid grid-cols-2 gap-4 rounded-[18px] bg-surface px-5 py-[18px] sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-4 rounded-lg bg-surface px-5 py-[18px] sm:grid-cols-3">
         <div className="flex flex-col gap-0.5">
           <dt className="text-[13px] text-ink-muted">Plano</dt>
           <dd className="text-[16px] font-bold">Pro {periodo}</dd>

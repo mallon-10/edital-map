@@ -15,6 +15,6 @@ export const PASSO_AZUL = `${NUMERO_PASSO} bg-ink text-surface`;
 
 export const LINK_VOLTAR = 'inline-flex min-h-8 items-center gap-1.5 self-start text-[14px] font-semibold text-ink-muted hover:text-ink';
 
-/** Botão principal: a pílula laranja do /planos, com a largura toda. */
+/** Botão principal do pagamento: a forma dos botões do site (cantos de 8 px), com a largura toda. */
 export const BOTAO_PAGAR =
-  'inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-pin px-6 text-[17px] font-bold text-on-pin shadow-[0_8px_20px_rgba(255,90,31,.3)] transition-[transform,box-shadow] duration-150 hover:-translate-y-px disabled:translate-y-0 disabled:opacity-60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:h-[60px] lg:text-[18px]';
+  'inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-sm bg-pin px-6 text-[17px] font-bold text-on-pin transition-colors hover:bg-[#f04d12] disabled:opacity-60 lg:text-[18px]';

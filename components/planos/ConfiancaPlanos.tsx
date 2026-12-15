@@ -12,7 +12,7 @@ export function ConfiancaPlanos() {
           Como o Edital Map funciona
         </h2>
       </div>
-      <ul className="m-0 list-none divide-y divide-line rounded-[22px] bg-raised p-0">
+      <ul className="m-0 list-none divide-y divide-line rounded-lg bg-raised p-0">
         {CONFIANCA.map((c) => (
           <li key={c.titulo} className="grid grid-cols-[20px_1fr] gap-x-2.5 px-5 py-4">
             <IconeCheck className="mt-0.5 size-5 text-mata" />

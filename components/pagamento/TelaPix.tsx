@@ -40,7 +40,7 @@ function Qr({ pix, tamanho }: { pix: Pix; tamanho: number }) {
         alt="QR Code do Pix Automático"
         width={tamanho}
         height={tamanho}
-        className="rounded-[20px] bg-white p-3 shadow-[inset_0_0_0_1px_#ddd6c6]"
+        className="rounded-lg bg-white p-3 shadow-[inset_0_0_0_1px_#ddd6c6]"
       />
       {pix.expiraEm ? <p className="font-mono text-[12.5px] text-ink-muted">O código vale até {hora(pix.expiraEm)}</p> : null}
     </div>
@@ -107,7 +107,7 @@ export function TelaPix({ pix, valor, unidade, aoPagarComCartao }: Props) {
           <button
             type="button"
             onClick={() => void copiar()}
-            className={`inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-full px-6 text-[17px] font-bold lg:h-[50px] lg:text-[15px] lg:font-semibold ${
+            className={`inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-sm px-6 text-[17px] font-bold lg:h-[50px] lg:text-[15px] lg:font-semibold ${
               copiado
                 ? 'bg-mata-soft text-mata lg:bg-raised lg:shadow-[inset_0_0_0_1px_#0b6b53]'
                 : 'bg-pin text-on-pin shadow-[0_8px_20px_rgba(255,90,31,.3)] lg:bg-raised lg:text-ink lg:shadow-[inset_0_0_0_1px_#847c6a] lg:hover:bg-sunken'

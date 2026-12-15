@@ -45,7 +45,7 @@ function jsonLd(p: Panorama, data: string) {
 
 function Destaque({ valor, texto }: { valor: string; texto: string }) {
   return (
-    <div className="rounded-[22px] bg-raised p-5">
+    <div className="rounded-lg bg-raised p-5">
       <p className="text-[26px] font-bold leading-tight">{valor}</p>
       <p className="mt-1 text-[14px] text-ink-muted">{texto}</p>
     </div>

@@ -69,7 +69,7 @@ export function SecaoPrecos({ pagamento, atual }: EstadoPlanos) {
       </div>
 
       <div className="mx-auto grid w-full max-w-[900px] items-start gap-3.5 sm:grid-cols-[1fr_1.12fr]">
-        <article aria-labelledby="plano-gratis" className="flex flex-col gap-[18px] rounded-[26px] px-[22px] py-6 shadow-[inset_0_0_0_1px_#847c6a]">
+        <article aria-labelledby="plano-gratis" className="flex flex-col gap-[18px] rounded-lg px-[22px] py-6 shadow-[inset_0_0_0_1px_#847c6a]">
           <div>
             <h3 id="plano-gratis" className="text-[22px] font-bold">
               {GRATIS.nome}
@@ -95,7 +95,7 @@ export function SecaoPrecos({ pagamento, atual }: EstadoPlanos) {
         <article
           id="pro"
           aria-labelledby="plano-pro"
-          className="flex scroll-mt-4 flex-col gap-[18px] rounded-[26px] bg-raised px-[22px] py-6 shadow-[inset_0_0_0_2px_#0c2340,0_18px_44px_rgba(12,35,64,.10)]"
+          className="flex scroll-mt-4 flex-col gap-[18px] rounded-lg bg-raised px-[22px] py-6 shadow-[inset_0_0_0_2px_#0c2340,0_18px_44px_rgba(12,35,64,.10)]"
         >
           <div className="flex items-center gap-3.5">
             <span aria-hidden="true" className={`${QUADRADO} ${TOM.pin}`}>
@@ -147,7 +147,7 @@ export function SecaoPrecos({ pagamento, atual }: EstadoPlanos) {
           e o Pro vale em qualquer aparelho.
         </p>
       ) : (
-        <p className="mx-auto mt-3.5 max-w-[900px] rounded-[22px] bg-raised p-4 text-center text-[13px] text-ink-muted">{AVISO_PLANOS}</p>
+        <p className="mx-auto mt-3.5 max-w-[900px] rounded-lg bg-raised p-4 text-center text-[13px] text-ink-muted">{AVISO_PLANOS}</p>
       )}
     </section>
   );

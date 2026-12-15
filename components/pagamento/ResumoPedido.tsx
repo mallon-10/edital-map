@@ -26,7 +26,7 @@ function Itens({ className }: { className: string }) {
 export function Garantias({ className = '', comEntrar = true }: { className?: string; comEntrar?: boolean }) {
   return (
     <div className={`flex-col gap-3.5 ${className}`}>
-      <ul className="m-0 flex list-none flex-col gap-3 rounded-[18px] bg-surface p-4 text-[14px]">
+      <ul className="m-0 flex list-none flex-col gap-3 rounded-lg bg-surface p-4 text-[14px]">
         <li className="grid grid-cols-[20px_1fr] items-start gap-2.5">
           <IconeEscudo className="size-5 text-mata" />
           <span>Pagamento seguro, processado pela Cakto</span>
@@ -70,7 +70,7 @@ export function ResumoPedido({ periodo, aoEscolher, textos, travado, className =
   return (
     <aside
       aria-labelledby="titulo-resumo"
-      className={`flex flex-col gap-4 rounded-[22px] bg-raised p-[18px] shadow-[inset_0_0_0_2px_#0c2340,0_12px_30px_rgba(12,35,64,.08)] lg:gap-5 lg:rounded-[26px] lg:p-7 lg:shadow-[inset_0_0_0_2px_#0c2340,0_18px_44px_rgba(12,35,64,.10)] ${className}`}
+      className={`flex flex-col gap-4 rounded-lg bg-raised p-[18px] shadow-[inset_0_0_0_2px_#0c2340,0_12px_30px_rgba(12,35,64,.08)] lg:gap-5 lg:rounded-lg lg:p-7 lg:shadow-[inset_0_0_0_2px_#0c2340,0_18px_44px_rgba(12,35,64,.10)] ${className}`}
     >
       <h2 id="titulo-resumo" className={`${MONO} sr-only lg:not-sr-only`}>
         Resumo do pedido

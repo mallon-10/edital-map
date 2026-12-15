@@ -3,7 +3,7 @@ import type { Termo } from '@/conteudo/tipos';
 import { jsonLdTermo, migalhasDoTermo } from '@/lib/guias/jsonld';
 import { DadosEstruturados, Migalhas, TextoComLinks } from './TextoComLinks';
 
-const CARTAO = 'rounded-[22px] bg-raised p-5 lg:p-6';
+const CARTAO = 'rounded-lg bg-raised p-5 lg:p-6';
 
 /** Termo do glossário: definição curta, detalhe, artigo da lei, termos relacionados e o guia mais próximo. */
 export function PaginaTermo({ termo: t, relacionados, guia }: {
@@ -32,7 +32,7 @@ export function PaginaTermo({ termo: t, relacionados, guia }: {
         <Link
           href={`/guias/${guia.slug}`}
           prefetch={false}
-          className="flex items-center justify-between gap-3 rounded-[22px] bg-pin-soft px-5 py-4 text-[15px] font-semibold text-ink hover:bg-sunken"
+          className="flex items-center justify-between gap-3 rounded-lg bg-pin-soft px-5 py-4 text-[15px] font-semibold text-ink hover:bg-sunken"
         >
           <span>
             <span className="block text-[13px] font-semibold uppercase tracking-[0.06em] text-pin-strong">Guia completo</span>
@@ -52,7 +52,7 @@ export function PaginaTermo({ termo: t, relacionados, guia }: {
                 <Link
                   href={`/glossario/${r.slug}`}
                   prefetch={false}
-                  className="inline-flex h-10 items-center rounded-full border border-line-strong bg-raised px-4 text-[14px] font-semibold hover:bg-sunken"
+                  className="inline-flex h-10 items-center rounded-sm border border-line-strong bg-raised px-4 text-[14px] font-semibold hover:bg-sunken"
                 >
                   {r.nome}
                 </Link>

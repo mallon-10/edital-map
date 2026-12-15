@@ -58,7 +58,7 @@ export default async function PaginaAssessoria({ searchParams }: Props) {
     <>
       <Cabecalho plano={plano} semOferta />
       <main className="mx-auto grid w-full max-w-[1080px] items-start gap-5 px-4 pb-10 pt-2 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-6 lg:px-6">
-        <section aria-labelledby="titulo-assessoria" className="flex flex-col gap-3 rounded-[26px] bg-mata-soft p-5 lg:rounded-[28px] lg:p-8">
+        <section aria-labelledby="titulo-assessoria" className="flex flex-col gap-3 rounded-lg bg-mata-soft p-5 lg:rounded-lg lg:p-8">
           <p className="inline-flex h-[26px] items-center self-start rounded-full bg-raised px-2.5 text-xs font-semibold text-mata">{NOME_ASSESSORIA}</p>
           <h1 id="titulo-assessoria" className="text-balance text-[28px] font-bold leading-[1.15] tracking-[-0.02em] lg:text-[38px]">
             Encontrou uma licitação e não sabe como participar?
@@ -73,7 +73,7 @@ export default async function PaginaAssessoria({ searchParams }: Props) {
         </div>
 
         <div className="flex flex-col gap-5">
-          <section aria-labelledby="inclui" className="rounded-[22px] bg-raised p-5 lg:p-6">
+          <section aria-labelledby="inclui" className="rounded-lg bg-raised p-5 lg:p-6">
             <h2 id="inclui" className="mb-3 text-[18px] font-semibold">O que entregamos</h2>
             <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-[15px]">
               {ENTREGAVEIS_ASSESSORIA.map((i) => (
@@ -84,7 +84,7 @@ export default async function PaginaAssessoria({ searchParams }: Props) {
               ))}
             </ul>
           </section>
-          <section aria-labelledby="nao-inclui" className="rounded-[22px] bg-raised p-5 lg:p-6">
+          <section aria-labelledby="nao-inclui" className="rounded-lg bg-raised p-5 lg:p-6">
             <h2 id="nao-inclui" className="mb-3 text-[18px] font-semibold">O que não está incluído</h2>
             <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-[15px] text-ink-muted">
               {LIMITES_ASSESSORIA.map((i) => (
@@ -95,7 +95,7 @@ export default async function PaginaAssessoria({ searchParams }: Props) {
               ))}
             </ul>
           </section>
-          <p className="rounded-[18px] bg-sunken p-4 text-[13px] text-ink-muted">
+          <p className="rounded-lg bg-sunken p-4 text-[13px] text-ink-muted">
             Quer só acompanhar novos editais? Isso é o{' '}
             <Link href="/planos" prefetch={false} className="font-semibold text-pin-strong hover:underline">
               Edital Map Pro

@@ -34,7 +34,7 @@ export function ComparacaoPlanos() {
           O que muda na sua rotina
         </h2>
       </div>
-      <div className="overflow-x-auto rounded-[22px] bg-raised">
+      <div className="overflow-x-auto rounded-lg bg-raised">
         <table className="w-full border-collapse text-[15px]">
           <caption className="sr-only">Diferenças entre os planos Grátis e Pro</caption>
           <thead>
@@ -60,7 +60,7 @@ export function ComparacaoPlanos() {
           </tbody>
         </table>
       </div>
-      <details className="group mt-3 rounded-[22px] bg-raised">
+      <details className="group mt-3 rounded-lg bg-raised">
         <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-3 px-5 text-[16px] font-semibold [&::-webkit-details-marker]:hidden">
           Incluído nos dois planos
           <Seta className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />

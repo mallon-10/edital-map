@@ -38,7 +38,7 @@ export default function Guias() {
             .
           </p>
         </header>
-        <Link href={`/guias/${pilar.slug}`} prefetch={false} className="flex flex-col gap-2 rounded-[22px] bg-ink p-6 text-surface hover:opacity-95 lg:p-8">
+        <Link href={`/guias/${pilar.slug}`} prefetch={false} className="flex flex-col gap-2 rounded-lg bg-ink p-6 text-surface hover:opacity-95 lg:p-8">
           <span className="text-[13px] font-semibold uppercase tracking-[0.06em] text-pin">Comece por aqui</span>
           <span className="text-[24px] font-bold leading-tight">{pilar.titulo}</span>
           <span className="max-w-[70ch] text-[15px] opacity-90">{pilar.descricao}</span>
@@ -46,7 +46,7 @@ export default function Guias() {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {outros.map((g) => (
             <li key={g.slug}>
-              <Link href={`/guias/${g.slug}`} prefetch={false} className="flex h-full flex-col gap-2 rounded-[22px] bg-raised p-5 hover:bg-sunken">
+              <Link href={`/guias/${g.slug}`} prefetch={false} className="flex h-full flex-col gap-2 rounded-lg bg-raised p-5 hover:bg-sunken">
                 <span className="text-[17px] font-bold leading-snug">{g.titulo}</span>
                 <span className="text-[14px] text-ink-muted">{g.descricao}</span>
               </Link>

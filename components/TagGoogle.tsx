@@ -70,7 +70,7 @@ export function TagGoogle() {
         <div
           role="dialog"
           aria-label="Cookies"
-          className="fixed inset-x-3 bottom-[calc(var(--altura-barra,0px)+10px)] z-50 mx-auto flex max-w-[600px] flex-wrap items-center gap-x-3 gap-y-2 rounded-[22px] border border-line bg-raised py-2.5 pl-4 pr-2.5 text-[13px] text-ink shadow-[0_8px_32px_rgba(12,35,64,.18)] lg:bottom-4"
+          className="fixed inset-x-3 bottom-[calc(var(--altura-barra,0px)+10px)] z-50 mx-auto flex max-w-[600px] flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-line bg-raised py-2.5 pl-4 pr-2.5 text-[13px] text-ink shadow-[0_8px_32px_rgba(12,35,64,.18)] lg:bottom-4"
         >
           <p className="min-w-0 flex-[1_1_200px] leading-snug">
             Usamos cookies do Google e da Meta para medir nossos anúncios. Você escolhe.{' '}
@@ -79,10 +79,10 @@ export function TagGoogle() {
             </Link>
           </p>
           <div className="flex flex-auto gap-1.5 sm:flex-none">
-            <button type="button" onClick={() => escolher('recusado')} className="h-10 flex-1 rounded-full border border-line-strong bg-raised px-4 font-semibold hover:bg-sunken">
+            <button type="button" onClick={() => escolher('recusado')} className="h-10 flex-1 rounded-sm border border-line-strong bg-raised px-4 font-semibold hover:bg-sunken">
               Recusar
             </button>
-            <button type="button" onClick={() => escolher('aceito')} className="h-10 flex-1 rounded-full border border-line-strong bg-raised px-4 font-semibold hover:bg-sunken">
+            <button type="button" onClick={() => escolher('aceito')} className="h-10 flex-1 rounded-sm border border-line-strong bg-raised px-4 font-semibold hover:bg-sunken">
               Aceitar
             </button>
           </div>

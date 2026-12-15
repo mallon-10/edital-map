@@ -69,8 +69,8 @@ describe('prévia do alerta vinda da busca', () => {
     expect(html).not.toMatch(/alerta criado|alerta ativado|alerta ligado/i);
   });
   it('um botão só: voltar à busca é um link discreto', () => {
-    expect(html.match(/h-\[54px\]/g)).toHaveLength(1);
-    expect(html).not.toContain('border-line-strong bg-raised text-ink hover:bg-sunken');
+    expect(html.match(/lg:h-\[52px\]/g)).toHaveLength(1);
+    expect(html).not.toContain('border-line-strong/60 bg-raised text-ink hover:bg-sunken');
   });
   it('quando chega, em poucas palavras', () => {
     expect(html).toContain('Todos os dias às 7h, quando houver novidade');

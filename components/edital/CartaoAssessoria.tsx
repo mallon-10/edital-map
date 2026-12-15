@@ -20,7 +20,7 @@ type Props = {
 /** Botão verde no cartão do topo, só no celular: ali as ofertas ficam fora da primeira tela. No computador elas aparecem logo abaixo. */
 export function BotaoAssessoria({ href }: { href: string }) {
   return (
-    <Link href={href} prefetch={false} className="inline-flex min-h-12 items-center rounded-full bg-mata px-5 py-2.5 text-[15px] font-semibold leading-snug text-raised hover:brightness-110 lg:hidden">
+    <Link href={href} prefetch={false} className="inline-flex min-h-12 items-center rounded-sm bg-mata px-5 py-2.5 text-[15px] font-semibold leading-snug text-raised hover:brightness-110 lg:hidden">
       Quero orientação para este edital
     </Link>
   );
@@ -38,7 +38,7 @@ export function CartaoAssessoria({
 }: Props) {
   const cartao = useAoVer<HTMLElement>(() => rastrear('assessoria_offer_viewed', { origem: edital ? 'edital' : 'inicio', edital }));
   return (
-    <section ref={cartao} aria-labelledby={id} className={`flex-col gap-3 rounded-[22px] bg-mata-soft p-5 lg:p-6 ${className}`}>
+    <section ref={cartao} aria-labelledby={id} className={`flex-col gap-3 rounded-lg bg-mata-soft p-5 lg:p-6 ${className}`}>
       <div className="flex flex-col gap-1">
         <h2 id={id} className="text-balance text-[20px] font-bold leading-tight">{titulo}</h2>
         <p className="text-pretty text-[15px] leading-snug text-ink-muted">{texto}</p>
@@ -47,7 +47,7 @@ export function CartaoAssessoria({
       <Link
         href={href}
         prefetch={false}
-        className="mt-auto inline-flex min-h-12 w-full items-center justify-center rounded-full bg-mata px-3 py-2.5 text-center text-[15px] font-semibold leading-snug text-raised hover:brightness-110"
+        className="mt-auto inline-flex min-h-12 w-full items-center justify-center rounded-sm bg-mata px-3 py-2.5 text-center text-[15px] font-semibold leading-snug text-raised hover:brightness-110"
       >
         {botao}
       </Link>

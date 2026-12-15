@@ -22,7 +22,7 @@ export function FormaPagamento({ metodo, aoEscolher, idTitulo }: { metodo: Metod
         return (
           <label
             key={o.id}
-            className={`flex cursor-pointer flex-col gap-2 rounded-2xl bg-raised p-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-rio sm:flex-row sm:items-start sm:gap-3 lg:rounded-[18px] lg:p-[18px] ${
+            className={`flex cursor-pointer flex-col gap-2 rounded-2xl bg-raised p-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-rio sm:flex-row sm:items-start sm:gap-3 lg:rounded-lg lg:p-[18px] ${
               marcado ? 'shadow-[inset_0_0_0_2px_#0c2340]' : 'shadow-[inset_0_0_0_1px_#847c6a] hover:bg-surface'
             }`}
           >
@@ -50,7 +50,7 @@ export function FormaPagamento({ metodo, aoEscolher, idTitulo }: { metodo: Metod
 /** O que acontece no Pix, antes de gerar o QR Code. */
 export function PassosPix() {
   return (
-    <ol className="m-0 grid list-none gap-3.5 rounded-[18px] bg-surface p-4 sm:grid-cols-3 sm:gap-[18px] sm:p-5">
+    <ol className="m-0 grid list-none gap-3.5 rounded-lg bg-surface p-4 sm:grid-cols-3 sm:gap-[18px] sm:p-5">
       {PASSOS_PIX.map((p, i) => (
         <li key={p.titulo} className="flex flex-col gap-0.5">
           <span className="font-mono text-[12px] font-medium tracking-[0.08em] text-pin-strong">PASSO {i + 1}</span>

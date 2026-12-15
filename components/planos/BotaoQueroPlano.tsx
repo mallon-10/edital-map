@@ -61,7 +61,7 @@ export function BotaoQueroPlano({ plano, periodo = 'mensal', destaque = false, c
       <dialog
         ref={dialogo}
         aria-labelledby={titulo}
-        className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-[440px] overflow-y-auto rounded-[22px] border border-line bg-raised p-6 text-left text-ink shadow-[0_8px_32px_rgba(12,35,64,.18)] backdrop:bg-ink/40"
+        className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-[440px] overflow-y-auto rounded-lg border border-line bg-raised p-6 text-left text-ink shadow-[0_8px_32px_rgba(12,35,64,.18)] backdrop:bg-ink/40"
       >
         <h2 id={titulo} className="text-lg font-bold">Plano {NOME[plano]}{periodo === 'anual' ? ' anual' : ''}</h2>
         {estado.tipo === 'pronto' ? (
@@ -72,7 +72,7 @@ export function BotaoQueroPlano({ plano, periodo = 'mensal', destaque = false, c
             <button
               type="button"
               onClick={() => dialogo.current?.close()}
-              className="h-11 self-start rounded-full border border-line-strong bg-raised px-4 text-sm font-semibold hover:bg-sunken"
+              className="h-11 self-start rounded-sm border border-line-strong bg-raised px-4 text-sm font-semibold hover:bg-sunken"
             >
               Fechar
             </button>
@@ -87,7 +87,7 @@ export function BotaoQueroPlano({ plano, periodo = 'mensal', destaque = false, c
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="h-11 rounded-full border border-line-strong bg-raised px-3"
+              className="h-11 rounded-sm border border-line-strong bg-raised px-3"
             />
             <div aria-hidden="true" className="hidden">
               <label htmlFor={`${campo}-site`}>Não preencha</label>
@@ -100,14 +100,14 @@ export function BotaoQueroPlano({ plano, periodo = 'mensal', destaque = false, c
               <button
                 type="submit"
                 disabled={estado.tipo === 'enviando'}
-                className="h-11 rounded-full bg-pin px-4 text-sm font-semibold text-on-pin disabled:opacity-60"
+                className="h-11 rounded-sm bg-pin px-4 text-sm font-semibold text-on-pin disabled:opacity-60"
               >
                 {estado.tipo === 'enviando' ? 'Enviando…' : 'Avisar quando abrir'}
               </button>
               <button
                 type="button"
                 onClick={() => dialogo.current?.close()}
-                className="h-11 rounded-full border border-line-strong bg-raised px-4 text-sm font-semibold hover:bg-sunken"
+                className="h-11 rounded-sm border border-line-strong bg-raised px-4 text-sm font-semibold hover:bg-sunken"
               >
                 Fechar
               </button>

@@ -7,7 +7,7 @@ import { rastrear } from '@/lib/cliente/rastrear';
 import { registrar } from '@/lib/cliente/registrar';
 import { avisoDaTriagem, linkTriagem, perguntasDaTriagem, resultadoDaTriagem, type IdPergunta, type RespostasTriagem } from '@/lib/triagem';
 
-const CARTAO = 'flex flex-col gap-4 rounded-[22px] bg-raised p-5 lg:p-6';
+const CARTAO = 'flex flex-col gap-4 rounded-lg bg-raised p-5 lg:p-6';
 const TITULO = 'text-balance text-[21px] font-bold leading-snug outline-none';
 const PRINCIPAL = 'inline-flex min-h-12 w-full items-center justify-center rounded-full bg-pin px-5 py-2.5 text-center text-[15px] font-semibold leading-snug text-on-pin';
 const WHATSAPP = 'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-mata px-5 py-2.5 text-center text-[15px] font-semibold leading-snug text-raised hover:brightness-110';
@@ -160,7 +160,7 @@ export function TriagemAssessoria({ numero, edital }: { numero: string | null; e
       <h2 id="pergunta-triagem" ref={titulo} tabIndex={-1} className={TITULO}>{atual.pergunta}</h2>
       <div role="group" aria-labelledby="pergunta-triagem" className="flex flex-col gap-2">
         {atual.opcoes.map((o) => (
-          <button key={o.valor} type="button" onClick={() => escolher(atual.id, o.valor)} className="min-h-[52px] rounded-[16px] border border-line-strong bg-raised px-4 py-2.5 text-left text-[15px] font-semibold leading-snug hover:bg-sunken">
+          <button key={o.valor} type="button" onClick={() => escolher(atual.id, o.valor)} className="min-h-[52px] rounded-lg border border-line-strong bg-raised px-4 py-2.5 text-left text-[15px] font-semibold leading-snug hover:bg-sunken">
             {o.rotulo}
           </button>
         ))}

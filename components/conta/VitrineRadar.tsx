@@ -9,7 +9,7 @@ import { PreviaRadar } from './PreviaRadar';
 /** Meu Radar para quem não assina: o que ele entrega, com a demonstração ao lado e a chamada com o preço. */
 export function VitrineRadar({ entrar }: { entrar: ReactNode }) {
   return (
-    <section aria-labelledby="titulo-vitrine" className="flex flex-col gap-3 overflow-hidden rounded-[26px] bg-raised p-3 lg:flex-row lg:rounded-[28px]">
+    <section aria-labelledby="titulo-vitrine" className="flex flex-col gap-3 overflow-hidden rounded-lg bg-raised p-3 lg:flex-row lg:rounded-lg">
       <OfertaVista origem="radar" />
       <div className="flex min-w-0 flex-col gap-4 p-3 lg:flex-[1_1_50%] lg:justify-center lg:gap-5 lg:p-7">
         <h2 id="titulo-vitrine" className="text-balance text-[26px] font-bold leading-[1.15] tracking-[-0.02em] lg:text-[36px]">

@@ -48,7 +48,7 @@ export function AlternadorPeriodo() {
             tabIndex={ativo ? 0 : -1}
             onClick={() => trocar(p)}
             onKeyDown={(e) => teclas(e, i)}
-            className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-[15px] font-semibold transition-colors ${
+            className={`inline-flex h-11 items-center gap-2 rounded-sm px-5 text-[15px] font-semibold transition-colors ${
               ativo ? 'bg-ink text-surface' : 'text-ink hover:bg-sunken'
             }`}
           >

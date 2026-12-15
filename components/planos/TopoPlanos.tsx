@@ -11,7 +11,7 @@ const PRO = PLANOS.find((p) => p.id === 'pro')!;
 /** Cartão do topo da página de planos, no desenho do cartão do topo da inicial: texto à esquerda, o e-mail à direita. */
 export function TopoPlanos({ pagamento, atual }: EstadoPlanos) {
   return (
-    <section aria-labelledby="titulo-planos" className="flex flex-col overflow-hidden rounded-[26px] bg-raised lg:min-h-[500px] lg:flex-row lg:rounded-[28px]">
+    <section aria-labelledby="titulo-planos" className="flex flex-col overflow-hidden rounded-lg bg-raised lg:min-h-[500px] lg:flex-row lg:rounded-lg">
       <div className="flex min-w-0 flex-col gap-5 px-5 pb-6 pt-5 lg:flex-[1_1_52%] lg:justify-between lg:gap-7 lg:p-10">
         <p className={MONO}>{TOPO.sobretitulo}</p>
         <div>

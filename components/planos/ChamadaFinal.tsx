@@ -20,7 +20,7 @@ export function ChamadaFinal({ pagamento, atual }: EstadoPlanos) {
   return (
     <section
       aria-labelledby="chamada-final"
-      className="flex flex-col gap-5 rounded-[26px] bg-raised px-5 py-6 md:px-10 md:py-9 lg:flex-row lg:items-center lg:justify-between lg:rounded-[28px] lg:p-10"
+      className="flex flex-col gap-5 rounded-lg bg-raised px-5 py-6 md:px-10 md:py-9 lg:flex-row lg:items-center lg:justify-between lg:rounded-lg lg:p-10"
     >
       <div className="flex items-center gap-5">
         <span aria-hidden="true" className="hidden size-[76px] shrink-0 items-center justify-center rounded-full bg-pin-soft shadow-[inset_0_0_0_3px_#ffffff,0_0_0_2px_#ffe3d6] md:flex">

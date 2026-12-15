@@ -66,7 +66,7 @@ export default function Glossario() {
             <ul className="grid gap-3 md:grid-cols-2">
               {porLetra.get(l)!.map((t) => (
                 <li key={t.slug}>
-                  <Link href={`/glossario/${t.slug}`} prefetch={false} className="flex h-full flex-col gap-1 rounded-[22px] bg-raised p-5 hover:bg-sunken">
+                  <Link href={`/glossario/${t.slug}`} prefetch={false} className="flex h-full flex-col gap-1 rounded-lg bg-raised p-5 hover:bg-sunken">
                     <span className="text-[17px] font-bold">{t.nome}</span>
                     <span className="text-[14px] text-ink-muted">{semMarcacao(t.definicao)}</span>
                   </Link>
