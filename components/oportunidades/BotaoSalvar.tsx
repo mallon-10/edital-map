@@ -11,7 +11,7 @@ import { AvisoPlano } from './AvisoPlano';
 const ICONE =
   'inline-flex size-11 items-center justify-center rounded-sm lg:size-10 text-ink-muted hover:bg-sunken aria-pressed:text-pin-strong aria-busy:opacity-60';
 const BOTAO =
-  'inline-flex h-11 items-center gap-2 rounded-sm border border-line-strong/60 bg-raised px-4 text-[15px] font-semibold hover:bg-sunken aria-pressed:border-pin aria-pressed:bg-pin-soft aria-pressed:text-pin-strong aria-busy:opacity-60';
+  'inline-flex h-11 items-center gap-2 rounded-sm border border-line-strong/60 bg-raised px-3 text-[14px] font-semibold hover:bg-sunken sm:px-4 sm:text-[15px] aria-pressed:border-pin aria-pressed:bg-pin-soft aria-pressed:text-pin-strong aria-busy:opacity-60';
 
 type Aviso = { mensagem: string; planos: boolean };
 

@@ -1,6 +1,7 @@
 import { BASE_PNCP } from '@/worker/config';
 import type { ChaveCompra } from '@/worker/mapear';
 import type { ArquivoEdital } from '../tipos';
+import { dataDoPncp } from './compra';
 import { comPrazo } from './prazo';
 
 /**
@@ -56,7 +57,7 @@ export async function arquivosDoPncp(
     const titulo = typeof a.titulo === 'string' && a.titulo.trim() ? a.titulo.trim() : tipo;
     const tipoId = typeof a.tipoDocumentoId === 'number' ? a.tipoDocumentoId : -1;
     const seq = typeof a.sequencialDocumento === 'number' ? a.sequencialDocumento : Number.MAX_SAFE_INTEGER;
-    validos.push({ titulo, tipo, url, ordem: ORDEM_TIPO[tipoId] ?? 2, seq });
+    validos.push({ titulo, tipo, url, publicado: dataDoPncp(a.dataPublicacaoPncp, { hora: false }), ordem: ORDEM_TIPO[tipoId] ?? 2, seq });
   }
-  return validos.sort((x, y) => x.ordem - y.ordem || x.seq - y.seq).map(({ titulo, tipo, url }) => ({ titulo, tipo, url }));
+  return validos.sort((x, y) => x.ordem - y.ordem || x.seq - y.seq).map(({ titulo, tipo, url, publicado }) => ({ titulo, tipo, url, publicado }));
 }

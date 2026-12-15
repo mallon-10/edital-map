@@ -16,6 +16,7 @@ export function ItemOrganizado({ item }: { item: ItemEdital }) {
   const unitario = item.sigiloso ? 'Sigiloso' : (valorUnitario ?? '—');
   const total = item.sigiloso ? 'Sigiloso' : (valorTotal ?? '—');
   const qtd = item.quantidade === null ? null : `${quantidade(item.quantidade)} ${item.unidade ?? ''}`.trim();
+  const tipo = item.material_ou_servico === 'M' ? 'Material' : item.material_ou_servico === 'S' ? 'Serviço' : null;
   const linhaCelular = [qtd, ...(item.sigiloso ? ['valores sigilosos'] : [valorUnitario ? `${valorUnitario} un.` : null, valorTotal])]
     .filter(Boolean)
     .join(' · ');
@@ -44,13 +45,14 @@ export function ItemOrganizado({ item }: { item: ItemEdital }) {
     ) : null;
 
   return (
-    <li className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-2 border-b border-line py-3 xl:grid-cols-[2.5rem_minmax(0,1fr)_7rem_8rem_8rem]">
-      <span className="font-mono text-[13px] text-ink-muted">{item.numero}</span>
+    <li className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-2 border-b border-line py-3 xl:grid-cols-[2.5rem_minmax(0,1fr)_5.5rem_5rem_8rem_8rem] xl:gap-x-3">
+      <span className="text-[13px] tabular-nums text-ink-muted">{item.numero}</span>
       <div className="min-w-0">
-        <p className="break-words text-[14.5px] font-semibold">{nome}</p>
-        {etiquetas.length || exclusivo || cota ? (
+        <p className="break-words text-[15px] font-medium">{nome}</p>
+        {etiquetas.length || exclusivo || cota || tipo ? (
           <p className="mt-1 flex flex-wrap gap-1.5">
-            {exclusivo ? <span className={ETIQUETA_MEEPP}>ME/EPP</span> : null}
+            {tipo ? <span className={ETIQUETA}>{tipo}</span> : null}
+            {exclusivo ? <span className={ETIQUETA_MEEPP}>Exclusivo ME/EPP</span> : null}
             {cota ? <span className={ETIQUETA_MEEPP}>Cota ME/EPP</span> : null}
             {etiquetas.map((t) => (
               <span key={t} className={ETIQUETA}>
@@ -62,7 +64,7 @@ export function ItemOrganizado({ item }: { item: ItemEdital }) {
         {especificacao ? (
           longa ? (
             <details className="group mt-1">
-              <summary className="cursor-pointer text-[13px] font-semibold text-pin-strong">
+              <summary className="cursor-pointer text-[13px] font-medium text-ink underline decoration-line-strong/50 underline-offset-4 hover:decoration-ink">
                 <span className="group-open:hidden">Ver especificação</span>
                 <span className="hidden group-open:inline">Ocultar especificação</span>
               </summary>
@@ -74,15 +76,19 @@ export function ItemOrganizado({ item }: { item: ItemEdital }) {
         ) : null}
         {linhaCelular ? <p className="mt-1.5 text-[13px] text-ink-muted xl:hidden">{linhaCelular}</p> : null}
       </div>
-      <span className="hidden text-right font-mono text-[13px] xl:block">
+      <span className="hidden text-right text-sm tabular-nums xl:block">
         <span className="sr-only">Quantidade: </span>
-        {quantidade(item.quantidade)} <span className="font-sans text-ink-muted">{item.unidade ?? ''}</span>
+        {quantidade(item.quantidade)}
       </span>
-      <span className="hidden text-right font-mono text-[13px] xl:block">
+      <span className="hidden break-words text-sm text-ink-muted xl:block">
+        <span className="sr-only">Unidade: </span>
+        {item.unidade ?? '—'}
+      </span>
+      <span className="hidden text-right text-sm tabular-nums xl:block">
         <span className="sr-only">Valor unitário: </span>
         {unitario}
       </span>
-      <span className="hidden text-right font-mono text-[13px] font-medium xl:block">
+      <span className="hidden text-right text-sm font-medium tabular-nums xl:block">
         <span className="sr-only">Total: </span>
         {total}
       </span>

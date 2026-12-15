@@ -130,7 +130,7 @@ export type ItemEdital = {
 };
 
 /** Arquivo publicado no PNCP (edital, termo de referência, anexos), com o link de download. */
-export type ArquivoEdital = { titulo: string; tipo: string; url: string };
+export type ArquivoEdital = { titulo: string; tipo: string; url: string; /** Data de publicação no PNCP ("07/12/2026"), ou null. */ publicado: string | null };
 
 export type ResumoItens = {
   total: number;

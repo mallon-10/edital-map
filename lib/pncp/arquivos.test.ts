@@ -40,10 +40,10 @@ describe('arquivosDoPncp', () => {
     const lista = await arquivosDoPncp(compra, f, 'https://pncp.gov.br/api/pncp');
     expect(urls).toEqual(['https://pncp.gov.br/api/pncp/v1/orgaos/00394452000103/compras/2026/21982/arquivos']);
     expect(lista).toEqual([
-      { titulo: 'Edital 35-2026.pdf', tipo: 'Edital', url: URL_ARQ(12) },
-      { titulo: 'TR160440.pdf', tipo: 'Termo de Referência', url: URL_ARQ(1) },
-      { titulo: 'ETP.pdf', tipo: 'Estudo Técnico Preliminar', url: URL_ARQ(3) },
-      { titulo: 'MINUTA DA ATA.pdf', tipo: 'Minuta de Ata de Registro de Preços', url: URL_ARQ(5) },
+      { titulo: 'Edital 35-2026.pdf', tipo: 'Edital', url: URL_ARQ(12), publicado: '13/10/2026' },
+      { titulo: 'TR160440.pdf', tipo: 'Termo de Referência', url: URL_ARQ(1), publicado: '13/10/2026' },
+      { titulo: 'ETP.pdf', tipo: 'Estudo Técnico Preliminar', url: URL_ARQ(3), publicado: '13/10/2026' },
+      { titulo: 'MINUTA DA ATA.pdf', tipo: 'Minuta de Ata de Registro de Preços', url: URL_ARQ(5), publicado: '13/10/2026' },
     ]);
   });
 
@@ -54,11 +54,11 @@ describe('arquivosDoPncp', () => {
         arquivo(2, 16, 'Outros Documentos', 'x.pdf', { url: 'javascript:alert(1)', uri: 'javascript:alert(1)' }),
         arquivo(3, 16, 'Outros Documentos', 'y.pdf', { url: 'https://outro.site/y.pdf', uri: 'https://outro.site/y.pdf' }),
         'lixo',
-        arquivo(4, 16, 'Outros Documentos', '   '),
+        arquivo(4, 16, 'Outros Documentos', '   ', { dataPublicacaoPncp: 'ontem' }),
       ]),
     );
     expect(await arquivosDoPncp(compra, f, 'https://pncp.gov.br/api/pncp')).toEqual([
-      { titulo: 'Outros Documentos', tipo: 'Outros Documentos', url: URL_ARQ(4) },
+      { titulo: 'Outros Documentos', tipo: 'Outros Documentos', url: URL_ARQ(4), publicado: null },
     ]);
   });
 

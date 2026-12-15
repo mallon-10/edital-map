@@ -44,7 +44,7 @@ describe('limites da conta', () => {
       alertasPlano: 'Alertas por e-mail são do plano Pro.',
       resumoPlano: 'O resumo semanal é do plano Pro.',
       planoIndisponivel: 'Não deu para confirmar seu plano agora. Tente de novo.',
-      salvosConvite: 'No Pro, salve os editais que interessam e acompanhe cada um com status e observação.',
+      salvosConvite: 'Organize suas licitações e acompanhe os próximos prazos. No Pro, cada edital salvo ganha status e observação.',
       alertasConvite: 'No Pro, até 5 alertas: os editais novos chegam por e-mail às 7h, e toda segunda chega o resumo da semana.',
     });
   });

@@ -45,7 +45,7 @@ export function BotaoCompartilhar({ titulo, slug }: { titulo: string; slug: stri
       <button
         type="button"
         onClick={compartilhar}
-        className="inline-flex h-12 items-center rounded-full border border-line-strong bg-raised px-5 text-[15px] font-semibold hover:bg-sunken"
+        className="inline-flex h-11 items-center gap-2 rounded-sm border border-line-strong/60 bg-raised px-3 text-[14px] font-semibold hover:bg-sunken sm:px-4 sm:text-[15px]"
       >
         Compartilhar
       </button>

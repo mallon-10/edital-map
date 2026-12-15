@@ -48,8 +48,9 @@ describe('página do edital no grátis (sem limite e sem cadeado)', async () => 
     expect(html).toContain('Carregando os itens do PNCP…');
   });
   it('mostra o detalhe, nunca o cartão dos planos', () => {
-    expect(html).toContain('Itens da licitação');
-    expect(html).toContain('Documentos do edital');
+    expect(html).toContain('Itens e lotes');
+    expect(html).toContain('Documentos publicados no PNCP');
+    expect(html).toContain('Objeto como publicado');
     expect(html).not.toMatch(/editais grátis de hoje|Volta amanhã|Assinar o Pro/);
   });
   it('link oficial de verdade (não o cadeado do Pro)', () => {
@@ -67,12 +68,12 @@ describe('página do edital no grátis (sem limite e sem cadeado)', async () => 
     expect(html).toContain('Monitorar oportunidades semelhantes');
     expect(html).toMatch(/href="\/alertas\/novo\?q=luva[^"]*uf=SC"/i);
   });
-  it('as duas ofertas logo abaixo do cartão principal, uma vez cada, o curso primeiro', () => {
+  it('as duas ofertas na coluna ao lado das abas, uma vez cada, o curso primeiro', () => {
     expect(html.match(/Monitorar oportunidades semelhantes/g)).toHaveLength(1);
     expect(html.match(/Aprenda a participar de qualquer licitação/g)).toHaveLength(1);
-    const resumo = html.indexOf('Resumo da oportunidade');
     expect(html.indexOf('Aprenda a participar de qualquer licitação')).toBeLessThan(html.indexOf('Quer encontrar outras licitações como esta?'));
-    expect(html.indexOf('Monitorar oportunidades semelhantes')).toBeLessThan(resumo);
+    expect(html.indexOf('Monitorar oportunidades semelhantes')).toBeGreaterThan(html.indexOf('role="tablist"'));
+    expect(html.indexOf('Monitorar oportunidades semelhantes')).toBeLessThan(html.indexOf('Editais parecidos abertos'));
   });
   it('curso sem preço, levando à VSL; nada leva ao formulário da assessoria', () => {
     expect(html).toContain('href="/cursolicitacao"');
